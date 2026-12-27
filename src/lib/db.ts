@@ -102,6 +102,8 @@ export async function initDb(): Promise<void> {
     await client.query('CREATE INDEX IF NOT EXISTS app_users_status_activity_idx ON app_users (status, last_activity_at DESC)');
     await client.query('CREATE INDEX IF NOT EXISTS activity_events_created_at_idx ON activity_events (created_at DESC)');
     await client.query('CREATE INDEX IF NOT EXISTS activity_events_user_created_idx ON activity_events (user_id, created_at DESC)');
+    await client.query("DELETE FROM auth_rate_limits WHERE window_started_at < NOW() - INTERVAL '2 days'");
+    await client.query("DELETE FROM activity_events WHERE created_at < NOW() - INTERVAL '180 days'");
     const { rows } = await client.query('SELECT COUNT(*)::int AS count FROM content_items');
     if (rows[0].count === 0) {
       for (let index = 0; index < seedContent.length; index += 1) {
