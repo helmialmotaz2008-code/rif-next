@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ensureReady, insertContent, listVisibleContent, CATEGORY_LABELS, getPool, recordActivity } from '@/lib/db';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getCurrentUser } from '@/lib/user-auth';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,9 @@ export async function POST(request: Request) {
   if (!admin && !user) return Response.json({ error: 'سجّل الدخول لإضافة المحتوى.' }, { status: 401 });
   try {
     await ensureReady();
+    if (!await checkRateLimit(request, 'content-write', user?.id ?? 'admin', 30, 60)) {
+      return Response.json({ error: 'عدد العمليات كبير جدًا. انتظر دقيقة ثم حاول.' }, { status: 429 });
+    }
     const body = await request.json() as Record<string, unknown>;
     const metadata = validateMetadata(body);
     const url = validateUrl(body.url);
@@ -103,6 +107,9 @@ export async function DELETE(request: Request) {
   if (!admin && !user) return Response.json({ error: 'سجّل الدخول أولاً.' }, { status: 401 });
   try {
     await ensureReady();
+    if (!await checkRateLimit(request, 'content-write', user?.id ?? 'admin', 30, 60)) {
+      return Response.json({ error: 'عدد العمليات كبير جدًا. انتظر دقيقة ثم حاول.' }, { status: 429 });
+    }
     const body = await request.json() as { id?: string };
     const id = String(body.id ?? '').trim();
     if (!id || id.length > 128) return Response.json({ error: 'معرّف المنشور غير صحيح.' }, { status: 400 });
