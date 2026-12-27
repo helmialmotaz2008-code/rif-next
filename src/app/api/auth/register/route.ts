@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const email = String(body.email ?? '').trim().toLowerCase();
     const password = String(body.password ?? '');
     if (name.length < 2 || name.length > 80) return Response.json({ error: 'الاسم يجب أن يكون بين حرفين و80 حرفًا.' }, { status: 400 });
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return Response.json({ error: 'أدخل بريدًا إلكترونيًا صحيحًا.' }, { status: 400 });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return Response.json({ error: 'أدخل بريدًا إلكترونيًا صحيحًا.' }, { status: 400 });
     if (password.length < 8 || password.length > 128) return Response.json({ error: 'كلمة المرور يجب ألا تقل عن 8 أحرف.' }, { status: 400 });
     await ensureReady();
     if (!await checkRateLimit(request, 'register', email, 5, 3600)) {
