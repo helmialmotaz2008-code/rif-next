@@ -30,6 +30,7 @@ export default function LibraryApp() {
   const [items, setItems] = useState<ContentItem[]>(SEED_CONTENT);
   const [databaseReady, setDatabaseReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isUser, setIsUser] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -40,7 +41,7 @@ export default function LibraryApp() {
   const [toast, setToast] = useState('');
 
   useEffect(() => {
-    fetch('/api/admin/session', { cache: 'no-store' }).then(response => response.json()).then(data => setIsAdmin(Boolean(data.authenticated))).catch(() => setIsAdmin(false));
+    fetch('/api/auth/session', { cache: 'no-store' }).then(response => response.json()).then(data => { setIsAdmin(Boolean(data.admin)); setIsUser(Boolean(data.user)); }).catch(() => { setIsAdmin(false); setIsUser(false); });
   }, []);
 
   useEffect(() => {
@@ -127,7 +128,7 @@ export default function LibraryApp() {
             <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
             <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
           </nav>
-          <div className="nav-actions">{isAdmin ? <button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button> : <a href="/admin">دخول الأدمن</a>}</div>
+          <div className="nav-actions">{isAdmin ? <button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button> : <a href="/account">{isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</a>}</div>
           <button className="menu-toggle" type="button" aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(value => !value)}>
             {menuOpen ? <X className="icon" /> : <Menu className="icon" />}
           </button>
@@ -138,7 +139,7 @@ export default function LibraryApp() {
           <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
           <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
           {isAdmin && <button className="btn btn-dark" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>}
-          {!isAdmin && <a href="/admin">دخول الأدمن</a>}
+          {!isAdmin && <a href="/account">{isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</a>}
         </nav>
       </header>
 
@@ -239,7 +240,7 @@ export default function LibraryApp() {
       <footer className="site-footer">
         <div className="container footer-grid">
           <div className="footer-brand"><a className="logo" href="#top"><span className="logo-mark"><svg viewBox="0 0 40 40"><path d="M10 29V13m7 16V8m7 21V16m7 13V11M7 32h26" /></svg></span><span>رفّ</span></a><p>مكتبتك للأفلام والألعاب والقصص،<br />بتنظيم يريح العين.</p></div>
-          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a></div><div><strong>رفّ</strong><a href="#top">الرئيسية</a>{isAdmin && <button type="button" onClick={openAdd}>أضف محتوى</button>}<a href="#library">كل الأعمال</a></div></div>
+          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a></div><div><strong>رفّ</strong><a href="#top">الرئيسية</a>{isAdmin && <button type="button" onClick={openAdd}>أضف محتوى</button>}<a href="/account">حساب المستخدم</a><a href="#library">كل الأعمال</a></div></div>
           <div className="footer-note"><ShieldCheck className="icon" /><p>شارك فقط المحتوى الذي تملكه<br />أو لديك إذن بنشره.</p></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} رفّ. جميع الحقوق محفوظة.</span><span>صُنع بعناية لمكتبتك.</span></div>
