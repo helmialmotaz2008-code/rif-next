@@ -1,0 +1,247 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Check,
+  Download,
+  ExternalLink,
+  Film,
+  Folder,
+  Gamepad2,
+  Link2,
+  Menu,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import AddContentModal from './AddContentModal';
+import ContentCard from './ContentCard';
+import DetailsModal from './DetailsModal';
+import { SEED_CONTENT } from '@/lib/seed';
+import type { Category, ContentItem } from '@/lib/types';
+
+type Filter = 'all' | Category;
+
+export default function LibraryApp() {
+  const [items, setItems] = useState<ContentItem[]>(SEED_CONTENT);
+  const [databaseReady, setDatabaseReady] = useState(false);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [detailsItem, setDetailsItem] = useState<ContentItem | null>(null);
+  const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const response = await fetch('/api/content', { cache: 'no-store' });
+        if (response.ok) {
+          const data = await response.json();
+          if (active && Array.isArray(data)) setItems(data);
+        }
+      } catch {
+        // The seed catalog remains available in preview mode.
+      }
+      try {
+        const response = await fetch('/api/health', { cache: 'no-store' });
+        if (active) setDatabaseReady(response.ok);
+      } catch {
+        if (active) setDatabaseReady(false);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(''), 3500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const filteredItems = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return items.filter(item => {
+      const matchesCategory = filter === 'all' || item.category === filter;
+      const searchable = `${item.title} ${item.description} ${item.meta}`.toLowerCase();
+      return matchesCategory && (!term || searchable.includes(term));
+    });
+  }, [items, filter, search]);
+
+  function chooseCategory(category: Filter) {
+    setFilter(category);
+    setMenuOpen(false);
+  }
+
+  function openAdd() {
+    setMenuOpen(false);
+    setAddOpen(true);
+  }
+
+  function handleAdded(item: ContentItem) {
+    setItems(current => [item, ...current]);
+    setFilter('all');
+    setSearch('');
+    setToast('تمت إضافة المحتوى إلى المكتبة بنجاح');
+    window.setTimeout(() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+
+  function clearFilters() {
+    setSearch('');
+    setFilter('all');
+  }
+
+  return (
+    <>
+      <header className={`site-header ${scrolled ? 'scrolled' : ''}`} id="top">
+        <div className="container nav-wrap">
+          <a className="logo" href="#top" aria-label="رفّ — الرئيسية">
+            <span className="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M10 29V13m7 16V8m7 21V16m7 13V11M7 32h26" /></svg></span>
+            <span>رفّ</span>
+          </a>
+          <nav className="desktop-nav" aria-label="التنقل الرئيسي">
+            <a href="#library">المكتبة</a>
+            <a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a>
+            <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
+            <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
+          </nav>
+          <div className="nav-actions"><button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button></div>
+          <button className="menu-toggle" type="button" aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(value => !value)}>
+            {menuOpen ? <X className="icon" /> : <Menu className="icon" />}
+          </button>
+        </div>
+        <nav className={`mobile-nav ${menuOpen ? 'open' : ''}`} id="mobile-nav" aria-label="التنقل على الجوال">
+          <a href="#library" onClick={() => setMenuOpen(false)}>المكتبة</a>
+          <a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a>
+          <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
+          <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
+          <button className="btn btn-dark" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>
+        </nav>
+      </header>
+
+      <main>
+        <section className="hero">
+          <div className="hero-shape shape-one" /><div className="hero-shape shape-two" />
+          <div className="container hero-grid">
+            <div className="hero-copy reveal">
+              <div className="eyebrow-pill"><Sparkles className="icon" /> مكتبتك الشخصية للترفيه</div>
+              <h1>أفلام، ألعاب،<br />وقصص <span>في رفّ واحد.</span></h1>
+              <p>اكتشف محتواك المفضّل، نظّمه بحسب نوعه، وشاركه مع غيرك — كل ذلك في مكان واحد منظم وسهل.</p>
+              <div className="hero-actions">
+                <a className="btn btn-primary" href="#library">استكشف المكتبة <ArrowLeft className="icon" /></a>
+                <button className="btn btn-ghost" type="button" onClick={openAdd}><span className="plus-circle"><Plus className="icon" /></span> أضف محتوى جديد</button>
+              </div>
+              <div className="hero-assurance">
+                <span><Check className="icon" /> تصنيفات واضحة</span>
+                <span><Check className="icon" /> بحث فوري</span>
+                <span><Check className="icon" /> رفع وروابط</span>
+              </div>
+            </div>
+
+            <div className="hero-visual reveal reveal-delay" aria-label="معاينة مكتبة رفّ">
+              <div className="collage-glow" />
+              <article className="hero-feature-card">
+                <div className="hero-cover cover-bunny">
+                  <span className="cover-chip">فيلم مميّز</span>
+                  <Film className="cover-icon" strokeWidth={1.2} />
+                  <span className="cover-word">BIG BUCK<br />BUNNY</span>
+                  <span className="cover-orbit" />
+                </div>
+                <div className="hero-feature-info">
+                  <div><small>مفتوح المصدر</small><h3>Big Buck Bunny</h3></div>
+                  <a href="https://peach.blender.org/" target="_blank" rel="noopener" aria-label="افتح Big Buck Bunny"><ExternalLink className="icon" /></a>
+                </div>
+              </article>
+              <article className="mini-card mini-game"><span className="mini-icon"><Gamepad2 className="icon" /></span><div><small>ألعاب</small><strong>0 A.D.</strong></div><span className="mini-status" /></article>
+              <article className="mini-card mini-story"><span className="mini-icon"><BookOpen className="icon" /></span><div><small>قصص</small><strong>Alice in Wonderland</strong></div></article>
+              <div className="floating-badge"><ShieldCheck className="icon" /><span>محتوى موثوق<small>مفتوح المصدر للتجربة</small></span></div>
+            </div>
+          </div>
+          <div className="container hero-stats reveal">
+            <div><strong>{items.length}</strong><span>أعمال في المكتبة</span></div>
+            <div><strong>3</strong><span>أقسام مميزة</span></div>
+            <div><strong>100%</strong><span>تنظيم وسهولة</span></div>
+            <p><Folder className="icon" /> كل ما تحتاجه لتبدأ مكتبةك</p>
+          </div>
+        </section>
+
+        <section className="library-section" id="library">
+          <div className="container">
+            <div className="section-heading split-heading reveal">
+              <div><span className="section-kicker">المكتبة</span><h2>اختر ما يناسب<br /><span>مزاجك.</span></h2></div>
+              <p>ابحث، صفِّ حسب النوع، وافتح أي عمل لتعرف تفاصيله قبل التحميل.</p>
+            </div>
+
+            <div className="library-toolbar reveal">
+              <label className="search-box" htmlFor="search-input"><Search className="icon" /><input id="search-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث عن فيلم، لعبة أو قصة..." autoComplete="off" /></label>
+              <div className="filter-chips" role="group" aria-label="تصفية بحسب النوع">
+                <button className={filter === 'all' ? 'active' : ''} type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>الكل</button>
+                <button className={filter === 'movies' ? 'active' : ''} type="button" aria-pressed={filter === 'movies'} onClick={() => setFilter('movies')}><Film className="icon" /> أفلام</button>
+                <button className={filter === 'games' ? 'active' : ''} type="button" aria-pressed={filter === 'games'} onClick={() => setFilter('games')}><Gamepad2 className="icon" /> ألعاب</button>
+                <button className={filter === 'stories' ? 'active' : ''} type="button" aria-pressed={filter === 'stories'} onClick={() => setFilter('stories')}><BookOpen className="icon" /> قصص</button>
+              </div>
+            </div>
+            <div className="results-bar reveal">
+              <p id="results-count" aria-live="polite">{loading ? 'جارٍ تحميل المكتبة...' : `عدد النتائج: ${filteredItems.length}`}</p>
+              <span><Sparkles className="icon" /> {databaseReady ? 'قاعدة PostgreSQL متصلة' : 'جارٍ التحقق من القاعدة...'}</span>
+            </div>
+
+            <div className="content-grid" id="content-grid" hidden={!loading && filteredItems.length === 0}>
+              {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onDetails={setDetailsItem} />)}
+            </div>
+            {!loading && filteredItems.length === 0 && (
+              <div className="empty-state" id="empty-state">
+                <span><Search className="icon" /></span><h3>لا توجد نتائج مطابقة</h3><p>جرّب كلمة أخرى أو اختر «الكل» لعرض كل محتويات المكتبة.</p><button className="btn btn-outline" type="button" onClick={clearFilters}>مسح البحث والتصفية</button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="section how-section">
+          <div className="container">
+            <div className="section-heading centered reveal"><span className="section-kicker">مكتبتك سهلة</span><h2>أضف محتواك<br /><span>في ثلاث خطوات.</span></h2><p>سواء كان لديك رابط خارجي أو ملف على جهازك، رفّ يجهز لك طريقة واضحة للإضافة.</p></div>
+            <div className="steps-grid">
+              <article className="step-card reveal"><span className="step-number">01</span><span className="step-icon purple"><Plus className="icon" /></span><h3>اختر نوع المحتوى</h3><p>حدّد إن كان فيلمًا أو لعبة أو قصة، وأضف عنوانًا ووصفًا واضحًا.</p></article>
+              <article className="step-card reveal reveal-delay"><span className="step-number">02</span><span className="step-icon peach"><Link2 className="icon" /></span><h3>أضف رابطًا أو ارفع ملفًا</h3><p>الصق رابطًا خارجيًا، أو ارفع الملف مباشرة من جهازك.</p></article>
+              <article className="step-card reveal reveal-delay-2"><span className="step-number">03</span><span className="step-icon teal"><Download className="icon" /></span><h3>شاركه مع غيرك</h3><p>سيظهر المحتوى في المكتبة جاهزًا للبحث والفتح أو التحميل.</p></article>
+            </div>
+          </div>
+        </section>
+
+        <section className="cta-section">
+          <div className="container"><div className="cta-card reveal"><div className="cta-decoration deco-one" /><div className="cta-decoration deco-two" /><div className="cta-copy"><span className="cta-kicker">مكتبتك تكبر بمحتواك</span><h2>عندك فيلم، لعبة،<br />أو قصة؟ <span>شاركه.</span></h2><p>أضف المحتوى الذي تملكه أو لديك إذن بنشره، وساعد غيرك يكتشفه.</p></div><div className="cta-action"><button className="btn btn-lime" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى جديد</button><span><ShieldCheck className="icon" /> المحتوى المسؤول فقط</span></div></div></div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container footer-grid">
+          <div className="footer-brand"><a className="logo" href="#top"><span className="logo-mark"><svg viewBox="0 0 40 40"><path d="M10 29V13m7 16V8m7 21V16m7 13V11M7 32h26" /></svg></span><span>رفّ</span></a><p>مكتبتك للأفلام والألعاب والقصص،<br />بتنظيم يريح العين.</p></div>
+          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a></div><div><strong>رفّ</strong><a href="#top">الرئيسية</a><button type="button" onClick={openAdd}>أضف محتوى</button><a href="#library">كل الأعمال</a></div></div>
+          <div className="footer-note"><ShieldCheck className="icon" /><p>شارك فقط المحتوى الذي تملكه<br />أو لديك إذن بنشره.</p></div>
+        </div>
+        <div className="container footer-bottom"><span>© {new Date().getFullYear()} رفّ. جميع الحقوق محفوظة.</span><span>صُنع بعناية لمكتبتك.</span></div>
+      </footer>
+
+      <AddContentModal open={addOpen} onClose={() => setAddOpen(false)} onAdded={handleAdded} />
+      <DetailsModal item={detailsItem} onClose={() => setDetailsItem(null)} />
+      <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite"><span><Check className="icon" /></span><p>{toast}</p></div>
+    </>
+  );
+}

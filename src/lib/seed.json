@@ -1,0 +1,68 @@
+[
+  {
+    "id": "big-buck-bunny",
+    "title": "Big Buck Bunny",
+    "category": "movies",
+    "description": "أنيميشن قصير ومفتوح المصدر من استوديو Blender، مع مشهد كوميدي وخيال واسع.",
+    "url": "https://peach.blender.org/",
+    "meta": "فيلم أنيميشن · مفتوح المصدر",
+    "cover": "bunny",
+    "source": "demo",
+    "storage": "external"
+  },
+  {
+    "id": "sintel",
+    "title": "Sintel",
+    "category": "movies",
+    "description": "فيلم أنيميشن قصير عن رحلة فتاة تبحث عن تنينها، بإنتاج مفتوح المصدر.",
+    "url": "https://durian.blender.org/",
+    "meta": "فيلم أنيميشن · مفتوح المصدر",
+    "cover": "sintel",
+    "source": "demo",
+    "storage": "external"
+  },
+  {
+    "id": "zero-ad",
+    "title": "0 A.D.",
+    "category": "games",
+    "description": "لعبة استراتيجية مفتوحة المصدر تدور أحداثها في عوالم التاريخ القديم.",
+    "url": "https://play0ad.com/",
+    "meta": "لعبة استراتيجية · مفتوحة المصدر",
+    "cover": "strategy",
+    "source": "demo",
+    "storage": "external"
+  },
+  {
+    "id": "wesnoth",
+    "title": "The Battle for Wesnoth",
+    "category": "games",
+    "description": "لعبة استراتيجيات دورية بروح الخيال والفانتازيا، ومفتوحة المصدر.",
+    "url": "https://www.wesnoth.org/",
+    "meta": "لعبة استراتيجية · مفتوحة المصدر",
+    "cover": "fantasy",
+    "source": "demo",
+    "storage": "external"
+  },
+  {
+    "id": "alice",
+    "title": "Alice's Adventures in Wonderland",
+    "category": "stories",
+    "description": "رواية كلاسيكية متاحة مجانًا عبر مشروع Gutenberg.",
+    "url": "https://www.gutenberg.org/ebooks/11",
+    "meta": "قصة كلاسيكية · ملكية عامة",
+    "cover": "alice",
+    "source": "demo",
+    "storage": "external"
+  },
+  {
+    "id": "frankenstein",
+    "title": "Frankenstein",
+    "category": "stories",
+    "description": "رواية كلاسيكية متاحة مجانًا عبر مشروع Gutenberg.",
+    "url": "https://www.gutenberg.org/ebooks/84",
+    "meta": "رواية كلاسيكية · ملكية عامة",
+    "cover": "frankenstein",
+    "source": "demo",
+    "storage": "external"
+  }
+]

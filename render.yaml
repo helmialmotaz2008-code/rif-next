@@ -1,0 +1,29 @@
+# Render Blueprint for "رفّ — Riff".
+# This app is a single Next.js project (frontend + API Route Handlers) backed by
+# Neon Postgres. Uploaded files are stored inside the Neon database, so no
+# persistent disk is required.
+#
+# 1. Create a Neon project and copy its pooled connection string.
+# 2. In Render, choose New → Blueprint and link this repo.
+# 3. When prompted, paste your Neon connection string into DATABASE_URL
+#    (it is marked `sync: false` below so Render will ask for it once).
+services:
+  - type: web
+    name: riff-library
+    runtime: node
+    plan: starter
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
