@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { ensureReady, insertContent, CATEGORY_LABELS, recordActivity } from '@/lib/db';
+import { ensureReady, insertContent, CATEGORY_LABELS, recordActivity, getPool } from '@/lib/db';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getCurrentUser } from '@/lib/user-auth';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
-const MAX_FILE_SIZE = 200 * 1024 * 1024;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;\nconst MAX_USER_STORAGE = 100 * 1024 * 1024;\nconst MAX_TOTAL_UPLOAD_STORAGE = 1024 * 1024 * 1024;
 
 export async function POST(request: Request) {
   const admin = await isAdminRequest();
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   if (!admin && !user) return Response.json({ error: 'سجّل الدخول لرفع المحتوى.' }, { status: 401 });
   try {
     await ensureReady();
-    const form = await request.formData();
+    if (!await checkRateLimit(request, 'upload', user?.id ?? 'admin', 10, 3600)) {\n      return Response.json({ error: 'تجاوزت حد رفع الملفات. حاول بعد ساعة.' }, { status: 429 });\n    }\n    const form = await request.formData();
     const title = String(form.get('title') ?? '').trim();
     const description = String(form.get('description') ?? '').trim();
     const category = String(form.get('category') ?? '');
@@ -38,6 +39,6 @@ export async function POST(request: Request) {
     return Response.json(item, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'تعذر رفع الملف.';
-    return Response.json({ error: message }, { status: message.includes('ميغابايت') ? 413 : 400 });
+    return Response.json({ error: message }, { status: message.includes('10 ميغابايت') ? 413 : message.includes('مساحة') ? 507 : 400 });
   }
 }
