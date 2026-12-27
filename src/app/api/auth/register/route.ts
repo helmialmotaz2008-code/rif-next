@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) return Response.json({ error: 'أدخل بريدًا إلكترونيًا صحيحًا.' }, { status: 400 });
     if (password.length < 8 || password.length > 128) return Response.json({ error: 'كلمة المرور يجب ألا تقل عن 8 أحرف.' }, { status: 400 });
     await ensureReady();
-    if (!await checkRateLimit(request, 'register', 'signup', 5, 3600)) {
+    if (!await checkRateLimit(request, 'register', email, 5, 3600)) {
       return Response.json({ error: 'تم تجاوز عدد محاولات إنشاء الحساب. حاول بعد ساعة.' }, { status: 429 });
     }
     const id = randomUUID();
