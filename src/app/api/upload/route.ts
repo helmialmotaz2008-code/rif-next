@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ensureReady, insertContent, CATEGORY_LABELS } from '@/lib/db';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,8 @@ export const maxDuration = 60;
 const MAX_FILE_SIZE = 200 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await ensureReady();
     const form = await request.formData();
