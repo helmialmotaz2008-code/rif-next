@@ -29,6 +29,7 @@ type Filter = 'all' | Category;
 export default function LibraryApp() {
   const [items, setItems] = useState<ContentItem[]>(SEED_CONTENT);
   const [databaseReady, setDatabaseReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -37,6 +38,10 @@ export default function LibraryApp() {
   const [addOpen, setAddOpen] = useState(false);
   const [detailsItem, setDetailsItem] = useState<ContentItem | null>(null);
   const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    fetch('/api/admin/session', { cache: 'no-store' }).then(response => response.json()).then(data => setIsAdmin(Boolean(data.authenticated))).catch(() => setIsAdmin(false));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -92,7 +97,7 @@ export default function LibraryApp() {
 
   function openAdd() {
     setMenuOpen(false);
-    setAddOpen(true);
+    if (isAdmin) setAddOpen(true);
   }
 
   function handleAdded(item: ContentItem) {
@@ -122,7 +127,7 @@ export default function LibraryApp() {
             <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
             <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
           </nav>
-          <div className="nav-actions"><button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button></div>
+          <div className="nav-actions">{isAdmin ? <button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button> : <a href="/admin">دخول الأدمن</a>}</div>
           <button className="menu-toggle" type="button" aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(value => !value)}>
             {menuOpen ? <X className="icon" /> : <Menu className="icon" />}
           </button>
@@ -132,7 +137,8 @@ export default function LibraryApp() {
           <a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a>
           <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
           <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
-          <button className="btn btn-dark" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>
+          {isAdmin && <button className="btn btn-dark" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>}
+          {!isAdmin && <a href="/admin">دخول الأدمن</a>}
         </nav>
       </header>
 
@@ -146,7 +152,7 @@ export default function LibraryApp() {
               <p>اكتشف محتواك المفضّل، نظّمه بحسب نوعه، وشاركه مع غيرك — كل ذلك في مكان واحد منظم وسهل.</p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#library">استكشف المكتبة <ArrowLeft className="icon" /></a>
-                <button className="btn btn-ghost" type="button" onClick={openAdd}><span className="plus-circle"><Plus className="icon" /></span> أضف محتوى جديد</button>
+                {isAdmin && <button className="btn btn-ghost" type="button" onClick={openAdd}><span className="plus-circle"><Plus className="icon" /></span> أضف محتوى جديد</button>}
               </div>
               <div className="hero-assurance">
                 <span><Check className="icon" /> تصنيفات واضحة</span>
@@ -226,20 +232,20 @@ export default function LibraryApp() {
         </section>
 
         <section className="cta-section">
-          <div className="container"><div className="cta-card reveal"><div className="cta-decoration deco-one" /><div className="cta-decoration deco-two" /><div className="cta-copy"><span className="cta-kicker">مكتبتك تكبر بمحتواك</span><h2>عندك فيلم، لعبة،<br />أو قصة؟ <span>شاركه.</span></h2><p>أضف المحتوى الذي تملكه أو لديك إذن بنشره، وساعد غيرك يكتشفه.</p></div><div className="cta-action"><button className="btn btn-lime" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى جديد</button><span><ShieldCheck className="icon" /> المحتوى المسؤول فقط</span></div></div></div>
+          <div className="container"><div className="cta-card reveal"><div className="cta-decoration deco-one" /><div className="cta-decoration deco-two" /><div className="cta-copy"><span className="cta-kicker">مكتبتك تكبر بمحتواك</span><h2>عندك فيلم، لعبة،<br />أو قصة؟ <span>شاركه.</span></h2><p>أضف المحتوى الذي تملكه أو لديك إذن بنشره، وساعد غيرك يكتشفه.</p></div><div className="cta-action">{isAdmin && <button className="btn btn-lime" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى جديد</button>}<span><ShieldCheck className="icon" /> المحتوى المسؤول فقط</span></div></div></div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="container footer-grid">
           <div className="footer-brand"><a className="logo" href="#top"><span className="logo-mark"><svg viewBox="0 0 40 40"><path d="M10 29V13m7 16V8m7 21V16m7 13V11M7 32h26" /></svg></span><span>رفّ</span></a><p>مكتبتك للأفلام والألعاب والقصص،<br />بتنظيم يريح العين.</p></div>
-          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a></div><div><strong>رفّ</strong><a href="#top">الرئيسية</a><button type="button" onClick={openAdd}>أضف محتوى</button><a href="#library">كل الأعمال</a></div></div>
+          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a></div><div><strong>رفّ</strong><a href="#top">الرئيسية</a>{isAdmin && <button type="button" onClick={openAdd}>أضف محتوى</button>}<a href="#library">كل الأعمال</a></div></div>
           <div className="footer-note"><ShieldCheck className="icon" /><p>شارك فقط المحتوى الذي تملكه<br />أو لديك إذن بنشره.</p></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} رفّ. جميع الحقوق محفوظة.</span><span>صُنع بعناية لمكتبتك.</span></div>
       </footer>
 
-      <AddContentModal open={addOpen} onClose={() => setAddOpen(false)} onAdded={handleAdded} />
+      {isAdmin && <AddContentModal open={addOpen} onClose={() => setAddOpen(false)} onAdded={handleAdded} />}
       <DetailsModal item={detailsItem} onClose={() => setDetailsItem(null)} />
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite"><span><Check className="icon" /></span><p>{toast}</p></div>
     </>
