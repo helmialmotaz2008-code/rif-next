@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ensureReady, insertContent, CATEGORY_LABELS } from '@/lib/db';
+import { ensureReady, insertContent, CATEGORY_LABELS, recordActivity } from '@/lib/db';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getCurrentUser } from '@/lib/user-auth';
 
@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       fileName: file.name, fileData: buffer, fileSize: buffer.length,
       ownerId: user?.id ?? null, visibility: visibility as 'public' | 'private',
     });
+    await recordActivity(user?.id ?? null, 'file_uploaded', { contentId: item.id, title: item.title, bytes: buffer.length }, admin ? 'admin' : 'user');
     return Response.json(item, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'تعذر رفع الملف.';
