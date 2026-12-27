@@ -12,6 +12,8 @@ export interface ContentItem {
   fileName?: string;
   storage?: 'external' | 'local';
   createdAt?: string;
+  ownerId?: string;
+  visibility?: 'public' | 'private';
 }
 
 export interface ContentMetadata {
