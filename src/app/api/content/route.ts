@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { ensureReady, insertContent, listContent, CATEGORY_LABELS } from '@/lib/db';
+import { ensureReady, insertContent, listContent, CATEGORY_LABELS, getPool } from '@/lib/db';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,6 +31,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   try {
     await ensureReady();
     const body = (await request.json()) as Record<string, unknown>;
@@ -47,5 +50,50 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'تعذر إتمام العملية.';
     return Response.json({ error: message }, { status: 400 });
+  }
+}
+
+export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  try {
+    await ensureReady();
+    const body = await request.json() as Record<string, unknown>;
+    const id = String(body.id ?? '').trim();
+    const metadata = validateMetadata(body);
+    if (!id || id.length > 128) throw new Error('معرّف المنشور غير صحيح.');
+    const { rows } = await getPool().query(
+      `UPDATE content_items
+       SET title = $2, description = $3, category = $4,
+           url = CASE WHEN storage = 'external' AND $5::text IS NOT NULL THEN $5 ELSE url END,
+           meta = CASE WHEN storage = 'external' THEN $6 ELSE meta END
+       WHERE id = $1
+       RETURNING id`,
+      [id, metadata.title, metadata.description, metadata.category,
+       body.url ? validateUrl(body.url) : null,
+       `${CATEGORY_LABELS[metadata.category]} · رابط خارجي`],
+    );
+    if (!rows.length) return Response.json({ error: 'المنشور غير موجود.' }, { status: 404 });
+    const items = await listContent();
+    return Response.json(items.find(item => item.id === id));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'تعذر تعديل المنشور.';
+    return Response.json({ error: message }, { status: 400 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+  try {
+    await ensureReady();
+    const body = await request.json() as { id?: string };
+    const id = String(body.id ?? '').trim();
+    if (!id || id.length > 128) return Response.json({ error: 'معرّف المنشور غير صحيح.' }, { status: 400 });
+    const result = await getPool().query('DELETE FROM content_items WHERE id = $1 RETURNING id', [id]);
+    if (!result.rowCount) return Response.json({ error: 'المنشور غير موجود.' }, { status: 404 });
+    return Response.json({ ok: true });
+  } catch {
+    return Response.json({ error: 'تعذر حذف المنشور.' }, { status: 500 });
   }
 }
