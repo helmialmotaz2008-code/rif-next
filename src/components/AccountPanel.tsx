@@ -18,12 +18,6 @@ export default function AccountPanel() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  async function loadItems() {
-    const response = await fetch('/api/content', { cache: 'no-store' });
-    if (!response.ok) throw new Error('تعذر تحميل منشوراتك.');
-    const data = await response.json() as ContentItem[];
-    setItems(data.filter(item => item.ownerId === user?.id));
-  }
   useEffect(() => {
     let active = true;
     fetch('/api/auth/session', { cache: 'no-store' }).then(r => r.json()).then(async data => {
