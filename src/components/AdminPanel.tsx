@@ -17,7 +17,7 @@ type Stats = {
   users_total: number; users_active: number; users_blocked: number;
   content_total: number; content_public: number; content_private: number; events_24h: number;
 };
-const emptyForm = { title: '', category: 'movies' as Category, description: '', url: '' };
+const emptyForm = { title: '', category: 'movies' as Category, description: '', url: '', visibility: 'public' as 'public' | 'private' };
 const dateText = (value: string | null) => value ? new Date(value).toLocaleString('ar') : '—';
 const actionText: Record<string, string> = {
   register: 'إنشاء حساب', login: 'تسجيل دخول', content_created: 'إضافة محتوى',
@@ -111,7 +111,7 @@ export default function AdminPanel() {
 
   function editItem(item: ContentItem) {
     setEditingId(item.id);
-    setForm({ title: item.title, category: item.category, description: item.description, url: item.storage === 'external' ? item.url : '' });
+    setForm({ title: item.title, category: item.category, description: item.description, url: item.storage === 'external' ? item.url : '', visibility: item.visibility ?? 'public' });
     setMessage('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -204,7 +204,7 @@ export default function AdminPanel() {
           {users.map(user => <article key={user.id} style={{ border: '1px solid var(--line)', borderRadius: 16, padding: 16, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 14, alignItems: 'center', background: 'var(--surface)' }}>
             <div style={{ minWidth: 0 }}>
               <strong>{user.name}</strong><p style={{ margin: '4px 0', overflowWrap: 'anywhere' }}>{user.email}</p>
-              <small style={{ color: 'var(--muted)' }}>انضم: {dateText(user.created_at)} · آخر دخول: {dateText(user.last_login_at)} · المنشورات: {user.content_count} · مرات الدخول: {user.login_count}</small>
+              <small style={{ color: 'var(--muted)' }}>انضم: {dateText(user.created_at)} · آخر دخول: {dateText(user.last_login_at)} · آخر نشاط: {dateText(user.last_activity_at)} · المنشورات: {user.content_count} · مرات الدخول: {user.login_count}</small>
               {user.status === 'blocked' && <p style={{ color: '#b54747', margin: '5px 0 0' }}>محظور — {user.blocked_reason || 'بدون سبب محدد'}</p>}
             </div>
             <button type="button" className={user.status === 'blocked' ? 'btn btn-primary' : 'btn btn-outline'} disabled={busy} onClick={() => setBlocked(user)}>{user.status === 'blocked' ? 'فك الحظر' : 'حظر الحساب'}</button>
@@ -236,6 +236,7 @@ export default function AdminPanel() {
           <label>العنوان<input value={form.title} maxLength={120} onChange={e => setForm({ ...form, title: e.target.value })} required /></label>
           <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value as Category })}><option value="movies">أفلام</option><option value="games">ألعاب</option><option value="stories">قصص</option></select></label>
           <label>الوصف<textarea value={form.description} maxLength={500} rows={3} onChange={e => setForm({ ...form, description: e.target.value })} required /></label>
+          <label>خصوصية المنشور<select value={form.visibility} onChange={e => setForm({ ...form, visibility: e.target.value as 'public' | 'private' })}><option value="public">عام — يظهر للجميع</option><option value="private">خاص — للمالك والأدمن فقط</option></select></label>
           <label>الرابط الخارجي<input type="url" dir="ltr" value={form.url} placeholder="https://..." onChange={e => setForm({ ...form, url: e.target.value })} required={!editingId || items.find(item => item.id === editingId)?.storage === 'external'} /></label>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className="btn btn-primary" disabled={busy}>{busy ? 'جارٍ الحفظ...' : editingId ? 'حفظ التعديلات' : 'إضافة المنشور'}</button>
