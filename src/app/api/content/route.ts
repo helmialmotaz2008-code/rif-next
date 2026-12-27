@@ -70,12 +70,12 @@ export async function PUT(request: Request) {
     const id = String(body.id ?? '').trim();
     const metadata = validateMetadata(body);
     if (!id || id.length > 128) throw new Error('معرّف المنشور غير صحيح.');
-    const visibility = visibilityValue(body.visibility);
-    const url = body.url ? validateUrl(body.url) : null;
+    const visibility = body.visibility === undefined ? null : visibilityValue(body.visibility);
+    const url = body.url && body.storage === 'external' ? validateUrl(body.url) : null;
     const sql = admin
       ? `UPDATE content_items SET title=$2, description=$3, category=$4,
           url=CASE WHEN storage='external' AND $5::text IS NOT NULL THEN $5 ELSE url END,
-          meta=CASE WHEN storage='external' THEN $6 ELSE meta END, visibility=$7
+          meta=CASE WHEN storage='external' THEN $6 ELSE meta END, visibility=COALESCE($7, visibility)
          WHERE id=$1 RETURNING id`
       : `UPDATE content_items SET title=$2, description=$3, category=$4,
           url=CASE WHEN storage='external' AND $5::text IS NOT NULL THEN $5 ELSE url END,
