@@ -1,9 +1,9 @@
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
+import { getPool } from '@/lib/db';
 
 const COOKIE_NAME = 'riff_user_session';
 const SESSION_SECONDS = 60 * 60 * 24 * 14;
-
 export interface SessionUser { id: string; email: string; name: string; }
 
 function secret() {
@@ -11,9 +11,7 @@ function secret() {
   if (!value || value.length < 32) throw new Error('Session signing secret is not configured.');
   return value;
 }
-function sign(payload: string) {
-  return createHmac('sha256', secret()).update(payload).digest('base64url');
-}
+function sign(payload: string) { return createHmac('sha256', secret()).update(payload).digest('base64url'); }
 function equal(a: string, b: string) {
   const x = Buffer.from(a); const y = Buffer.from(b);
   return x.length === y.length && timingSafeEqual(x, y);
@@ -46,7 +44,12 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     if (!equal(sign(payload), mac)) return null;
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as SessionUser & { exp?: number };
     if (!data.id || !data.email || !data.name || !data.exp || data.exp <= Math.floor(Date.now() / 1000)) return null;
-    return { id: data.id, email: data.email, name: data.name };
+    // Check the account status on every authenticated request so a block takes effect immediately.
+    const { rows } = await getPool().query(
+      "SELECT id, name, email FROM app_users WHERE id=$1 AND status='active' LIMIT 1", [data.id],
+    );
+    const active = rows[0] as SessionUser | undefined;
+    return active ? { id: active.id, email: active.email, name: active.name } : null;
   } catch { return null; }
 }
 export async function clearUserSession() {
