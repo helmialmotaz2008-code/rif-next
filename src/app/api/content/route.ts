@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ensureReady, insertContent, listVisibleContent, CATEGORY_LABELS, getPool } from '@/lib/db';
+import { ensureReady, insertContent, listVisibleContent, CATEGORY_LABELS, getPool, recordActivity } from '@/lib/db';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getCurrentUser } from '@/lib/user-auth';
 
@@ -53,6 +53,7 @@ export async function POST(request: Request) {
       ownerId: user?.id ?? null,
       visibility: visibilityValue(body.visibility),
     });
+    await recordActivity(user?.id ?? null, 'content_created', { contentId: item.id, title: item.title }, admin ? 'admin' : 'user');
     return Response.json(item, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'تعذر إتمام العملية.';
@@ -87,6 +88,7 @@ export async function PUT(request: Request) {
       ? await getPool().query(sql, params)
       : await getPool().query(sql, [...params, user!.id]);
     if (!rows.length) return Response.json({ error: 'المنشور غير موجود أو لا تملك صلاحية تعديله.' }, { status: 404 });
+    await recordActivity(user?.id ?? null, 'content_updated', { contentId: id }, admin ? 'admin' : 'user');
     const visible = await listVisibleContent(user?.id ?? null, admin);
     return Response.json(visible.find(item => item.id === id));
   } catch (error) {
@@ -108,6 +110,7 @@ export async function DELETE(request: Request) {
       ? await getPool().query('DELETE FROM content_items WHERE id=$1 RETURNING id', [id])
       : await getPool().query('DELETE FROM content_items WHERE id=$1 AND owner_id=$2 RETURNING id', [id, user!.id]);
     if (!result.rowCount) return Response.json({ error: 'المنشور غير موجود أو لا تملك صلاحية حذفه.' }, { status: 404 });
+    await recordActivity(user?.id ?? null, 'content_deleted', { contentId: id }, admin ? 'admin' : 'user');
     return Response.json({ ok: true });
   } catch { return Response.json({ error: 'تعذر حذف المنشور.' }, { status: 500 }); }
 }
