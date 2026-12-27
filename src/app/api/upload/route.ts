@@ -1,0 +1,47 @@
+import { randomUUID } from 'node:crypto';
+import { ensureReady, insertContent, CATEGORY_LABELS } from '@/lib/db';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
+const MAX_FILE_SIZE = 200 * 1024 * 1024;
+
+export async function POST(request: Request) {
+  try {
+    await ensureReady();
+    const form = await request.formData();
+    const title = String(form.get('title') ?? '').trim();
+    const description = String(form.get('description') ?? '').trim();
+    const category = String(form.get('category') ?? '');
+    const file = form.get('file');
+
+    if (!(file instanceof File)) throw new Error('اختر ملفًا للرفع.');
+    if (!title || title.length > 120) throw new Error('العنوان مطلوب ولا يتجاوز 120 حرفًا.');
+    if (!description || description.length > 500) throw new Error('الوصف مطلوب ولا يتجاوز 500 حرفًا.');
+    if (!Object.prototype.hasOwnProperty.call(CATEGORY_LABELS, category)) throw new Error('نوع المحتوى غير صحيح.');
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (buffer.length > MAX_FILE_SIZE) throw new Error('حجم الملف يتجاوز 200 ميغابايت.');
+
+    const id = randomUUID();
+    const item = await insertContent({
+      id,
+      title,
+      description,
+      category,
+      url: `/api/files/${id}`,
+      meta: `${CATEGORY_LABELS[category]} · ملف مرفوع`,
+      source: 'user',
+      storage: 'local',
+      fileName: file.name,
+      fileData: buffer,
+      fileSize: buffer.length,
+    });
+    return Response.json(item, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'تعذر رفع الملف.';
+    const status = message.includes('ميغابايت') ? 413 : 400;
+    return Response.json({ error: message }, { status });
+  }
+}
