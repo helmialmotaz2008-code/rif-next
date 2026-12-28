@@ -7,7 +7,7 @@ export function randomOAuthValue() {
   return randomBytes(32).toString('base64url');
 }
 export function safeOAuthNext(value: string | null) {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\\\')) return '/';
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/';
   return value.slice(0, 1500);
 }
 export function oauthCallbackUrl(provider: OAuthProvider, origin: string) {
