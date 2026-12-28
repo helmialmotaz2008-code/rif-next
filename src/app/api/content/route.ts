@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ensureReady, insertContent, listVisibleContent, CATEGORY_LABELS, getPool, recordActivity } from '@/lib/db';
+import { ensureReady, insertContent, listVisibleContent, listVisibleContentPage, CATEGORY_LABELS, getPool, recordActivity } from '@/lib/db';
 import { isAdminRequest } from '@/lib/admin-auth';
 import { getCurrentUser } from '@/lib/user-auth';
 import { checkRateLimit } from '@/lib/rate-limit';
@@ -29,13 +29,21 @@ function visibilityValue(value: unknown): 'public' | 'private' {
   return value;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   await ensureReady();
   const admin = await isAdminRequest();
   const user = admin ? null : await getCurrentUser();
-  return Response.json(await listVisibleContent(user?.id ?? null, admin), {
-    headers: { 'Cache-Control': 'no-store' },
+  const params = new URL(request.url).searchParams;
+  const category = params.get('category') ?? undefined;
+  const search = params.get('q') ?? undefined;
+  const requestedLimit = Number.parseInt(params.get('limit') ?? '48', 10);
+  const requestedOffset = Number.parseInt(params.get('offset') ?? '0', 10);
+  const result = await listVisibleContentPage(user?.id ?? null, admin, {
+    category, search,
+    limit: Number.isFinite(requestedLimit) ? requestedLimit : 48,
+    offset: Number.isFinite(requestedOffset) ? requestedOffset : 0,
   });
+  return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(request: Request) {
