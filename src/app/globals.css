@@ -95,6 +95,10 @@ h1, h2, h3, p { margin-top: 0; }
 .desktop-nav a:hover { color: var(--purple); }
 .desktop-nav a:hover::after { left: 0; }
 .nav-actions { display: flex; align-items: center; }
+.account-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; transition: border-color .2s, color .2s, background .2s; }
+.account-link:hover { color: var(--purple); border-color: var(--purple); background: var(--surface); }
+.account-link .icon, .mobile-account-link .icon { width: 18px; height: 18px; }
+.mobile-account-link { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
 .menu-toggle { display: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); align-items: center; justify-content: center; }
 .mobile-nav { display: none; }
 

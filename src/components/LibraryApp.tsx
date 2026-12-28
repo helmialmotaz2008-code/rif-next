@@ -15,6 +15,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  UserRound,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -128,7 +129,13 @@ export default function LibraryApp() {
             <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
             <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
           </nav>
-          <div className="nav-actions">{isAdmin ? <button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button> : <a href={isUser ? "/account" : "/login"}>{isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</a>}</div>
+          <div className="nav-actions">
+            <a className="account-link" href={isUser ? "/account" : "/login"} aria-label={isUser ? "حسابي" : "دخول أو إنشاء حساب"}>
+              <UserRound className="icon" aria-hidden="true" />
+              <span>{isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</span>
+            </a>
+            {isAdmin && <button className="btn btn-dark btn-small" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>}
+          </div>
           <button className="menu-toggle" type="button" aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(value => !value)}>
             {menuOpen ? <X className="icon" /> : <Menu className="icon" />}
           </button>
@@ -138,8 +145,8 @@ export default function LibraryApp() {
           <a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a>
           <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
           <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
+          <a className="mobile-account-link" href={isUser ? "/account" : "/login"}><UserRound className="icon" /> {isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</a>
           {isAdmin && <button className="btn btn-dark" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>}
-          {!isAdmin && <a href={isUser ? "/account" : "/login"}>{isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</a>}
         </nav>
       </header>
 
