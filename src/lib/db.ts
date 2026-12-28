@@ -96,6 +96,7 @@ export async function initDb(): Promise<void> {
       )
     `);
     await client.query('CREATE INDEX IF NOT EXISTS content_items_created_at_idx ON content_items (created_at DESC)');
+    await client.query('CREATE INDEX IF NOT EXISTS content_items_category_created_idx ON content_items (category, created_at DESC)');
     await client.query('CREATE INDEX IF NOT EXISTS content_items_owner_id_idx ON content_items (owner_id)');
     await client.query('CREATE INDEX IF NOT EXISTS content_items_visibility_created_idx ON content_items (visibility, created_at DESC)');
     await client.query('CREATE INDEX IF NOT EXISTS app_users_created_at_idx ON app_users (created_at DESC)');
@@ -146,6 +147,43 @@ export async function listVisibleContent(userId: string | null, isAdmin: boolean
       : "SELECT * FROM content_items WHERE visibility = 'public' ORDER BY created_at DESC, id ASC LIMIT 200";
   const { rows } = userId && !isAdmin ? await getPool().query(query, [userId]) : await getPool().query(query);
   return (rows as Row[]).map(mapRow);
+}
+
+export async function listVisibleContentPage(
+  userId: string | null,
+  isAdmin: boolean,
+  options: { category?: string; search?: string; limit?: number; offset?: number } = {},
+): Promise<{ items: ContentItem[]; total: number }> {
+  const clauses: string[] = [];
+  const values: Array<string | number> = [];
+  if (!isAdmin) {
+    if (userId) {
+      values.push(userId);
+      clauses.push("(visibility = 'public' OR owner_id = $" + values.length + ")");
+    } else {
+      clauses.push(`visibility = 'public'`);
+    }
+  }
+  if (options.category && ['movies', 'games', 'stories'].includes(options.category)) {
+    values.push(options.category);
+    clauses.push("category = $" + values.length);
+  }
+  const term = (options.search ?? '').trim().slice(0, 100);
+  if (term) {
+    values.push(`%${term}%`);
+    clauses.push("(title ILIKE $" + values.length + " OR description ILIKE $" + values.length + " OR meta ILIKE $" + values.length + ")");
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const pool = getPool();
+  const countResult = await pool.query(`SELECT COUNT(*)::int AS total FROM content_items ${where}`, values);
+  const limit = Math.max(1, Math.min(100, Math.floor(options.limit ?? 48)));
+  const offset = Math.max(0, Math.floor(options.offset ?? 0));
+  const pageValues = [...values, limit, offset];
+  const { rows } = await pool.query(
+    `SELECT * FROM content_items ${where} ORDER BY created_at DESC, id ASC LIMIT $${pageValues.length - 1} OFFSET $${pageValues.length}`,
+    pageValues,
+  );
+  return { items: (rows as Row[]).map(mapRow), total: Number(countResult.rows[0]?.total ?? 0) };
 }
 
 interface InsertInput {
