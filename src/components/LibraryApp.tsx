@@ -97,6 +97,20 @@ export default function LibraryApp() {
     setMenuOpen(false);
   }
 
+  function openContent(item: ContentItem) {
+    fetch('/api/auth/session', { cache: 'no-store' })
+      .then(response => response.json())
+      .then(data => {
+        if (data.user) {
+          window.location.assign(item.url);
+        } else {
+          const next = encodeURIComponent(item.url);
+          window.location.assign(`/login?mode=register&next=${next}`);
+        }
+      })
+      .catch(() => window.location.assign('/login?mode=register'));
+  }
+
   function openAdd() {
     setMenuOpen(false);
     if (isAdmin) setAddOpen(true);
@@ -218,7 +232,7 @@ export default function LibraryApp() {
             </div>
 
             <div className="content-grid" id="content-grid" hidden={!loading && filteredItems.length === 0}>
-              {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onDetails={setDetailsItem} />)}
+              {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onDetails={setDetailsItem} onOpen={openContent} />)}
             </div>
             {!loading && filteredItems.length === 0 && (
               <div className="empty-state" id="empty-state">
@@ -254,7 +268,7 @@ export default function LibraryApp() {
       </footer>
 
       {isAdmin && <AddContentModal open={addOpen} onClose={() => setAddOpen(false)} onAdded={handleAdded} />}
-      <DetailsModal item={detailsItem} onClose={() => setDetailsItem(null)} />
+      <DetailsModal item={detailsItem} onClose={() => setDetailsItem(null)} onOpen={openContent} />
       <div className={`toast ${toast ? 'show' : ''}`} role="status" aria-live="polite"><span><Check className="icon" /></span><p>{toast}</p></div>
     </>
   );
