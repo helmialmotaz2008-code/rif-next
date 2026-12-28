@@ -75,15 +75,12 @@ async function googleProfile(code: string, origin: string, stateNonce: string, c
 
 async function facebookProfile(code: string, origin: string): Promise<OAuthProfile> {
   const { clientId, clientSecret } = getOAuthConfig('facebook');
-  const tokenResponse = await fetch('https://graph.facebook.com/v23.0/oauth/access_token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      client_id: clientId, client_secret: clientSecret, code,
-      redirect_uri: oauthCallbackUrl('facebook', origin),
-    }),
-    cache: 'no-store',
-  });
+  const tokenUrl = new URL('https://graph.facebook.com/v23.0/oauth/access_token');
+  tokenUrl.search = new URLSearchParams({
+    client_id: clientId, client_secret: clientSecret, code,
+    redirect_uri: oauthCallbackUrl('facebook', origin),
+  }).toString();
+  const tokenResponse = await fetch(tokenUrl, { cache: 'no-store' });
   const tokenData = await tokenResponse.json() as { access_token?: string };
   if (!tokenResponse.ok || !tokenData.access_token) throw new Error('OAUTH_TOKEN_FAILED');
 
