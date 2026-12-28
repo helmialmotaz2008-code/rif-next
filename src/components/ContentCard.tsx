@@ -7,9 +7,10 @@ import type { ContentItem } from '@/lib/types';
 interface ContentCardProps {
   item: ContentItem;
   onDetails: (item: ContentItem) => void;
+  onOpen: (item: ContentItem) => void;
 }
 
-export default function ContentCard({ item, onDetails }: ContentCardProps) {
+export default function ContentCard({ item, onDetails, onOpen }: ContentCardProps) {
   const Icon = item.category === 'movies' ? Film : item.category === 'games' ? Gamepad2 : BookOpen;
   const uploaded = isUploadedFile(item);
   const ActionIcon = uploaded ? Download : ExternalLink;
@@ -17,7 +18,7 @@ export default function ContentCard({ item, onDetails }: ContentCardProps) {
 
   return (
     <article className="content-card">
-      <a className={`card-cover ${getCover(item)}`} href={item.url} target="_blank" rel="noopener" aria-label={`افتح ${item.title}`}>
+      <a className={`card-cover ${getCover(item)}`} href={item.url} onClick={event => { event.preventDefault(); onOpen(item); }} aria-label={`افتح ${item.title}`}>
         <span className="cover-chip">{CATEGORY_SINGULAR[item.category]}</span>
         {item.source === 'demo' && <span className="card-source">تجريبي</span>}
         <Icon className="cover-icon" strokeWidth={1.25} />
@@ -28,7 +29,7 @@ export default function ContentCard({ item, onDetails }: ContentCardProps) {
         <h3 dir="auto">{item.title}</h3>
         <p>{item.description}</p>
         <div className="card-actions">
-          <a className="btn btn-primary" href={item.url} target="_blank" rel="noopener" download={downloadName}>
+          <a className="btn btn-primary" href={item.url} onClick={event => { event.preventDefault(); onOpen(item); }} download={downloadName}>
             <ActionIcon /> {uploaded ? 'تحميل' : 'فتح'}
           </a>
           <button className="details-btn" type="button" onClick={() => onDetails(item)}>التفاصيل</button>
