@@ -16,13 +16,20 @@ export default function ContentCard({ item, onDetails, onOpen, views }: ContentC
   const uploaded = isUploadedFile(item);
   const ActionIcon = uploaded ? Download : ExternalLink;
   const downloadName = item.storage === 'local' ? item.fileName || item.title : undefined;
+  const coverImage = item.cover?.startsWith('https://') ? item.cover : undefined;
 
   return (
     <article className="content-card">
-      <a className={`card-cover ${getCover(item)}`} href={item.url} onClick={event => { event.preventDefault(); onOpen(item); }} aria-label={`افتح ${item.title}`}>
+      <a
+        className={`card-cover ${coverImage ? 'cover-image' : getCover(item)}`}
+        style={coverImage ? { backgroundImage: `linear-gradient(180deg, rgba(12, 10, 24, .08), rgba(12, 10, 24, .72)), url("${coverImage}")` } : undefined}
+        href={item.url}
+        onClick={event => { event.preventDefault(); onOpen(item); }}
+        aria-label={`افتح ${item.title}`}
+      >
         <span className="cover-chip">{CATEGORY_SINGULAR[item.category]}</span>
         {item.source === 'demo' && <span className="card-source">تجريبي</span>}
-        <Icon className="cover-icon" strokeWidth={1.25} />
+        {!coverImage && <Icon className="cover-icon" strokeWidth={1.25} />}
         <span className="cover-name">{item.title}</span>
       </a>
       <div className="card-body">
