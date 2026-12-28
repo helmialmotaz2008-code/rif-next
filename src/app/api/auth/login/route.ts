@@ -15,8 +15,8 @@ export async function POST(request: Request) {
     const { rows } = await getPool().query(
       'SELECT id,name,email,password_hash,status FROM app_users WHERE email=$1 LIMIT 1', [email],
     );
-    const row = rows[0] as { id: string; name: string; email: string; password_hash: string; status: string } | undefined;
-    if (!row || !verifyPassword(password, row.password_hash)) return Response.json({ error: 'البريد أو كلمة المرور غير صحيحة.' }, { status: 401 });
+    const row = rows[0] as { id: string; name: string; email: string; password_hash: string | null; status: string } | undefined;
+    if (!row || !row.password_hash || !verifyPassword(password, row.password_hash)) return Response.json({ error: 'البريد أو كلمة المرور غير صحيحة.' }, { status: 401 });
     if (row.status === 'blocked') return Response.json({ error: 'هذا الحساب محظور. تواصل مع إدارة رفّ.' }, { status: 403 });
     await getPool().query('UPDATE app_users SET last_login_at=NOW(), last_activity_at=NOW(), login_count=login_count+1 WHERE id=$1', [row.id]);
     await recordActivity(row.id, 'login');
