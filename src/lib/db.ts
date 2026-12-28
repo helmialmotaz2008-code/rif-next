@@ -155,23 +155,23 @@ export async function listVisibleContentPage(
   options: { category?: string; search?: string; limit?: number; offset?: number } = {},
 ): Promise<{ items: ContentItem[]; total: number }> {
   const clauses: string[] = [];
-  const values: unknown[] = [];
+  const values: Array<string | number> = [];
   if (!isAdmin) {
     if (userId) {
       values.push(userId);
-      clauses.push(`(visibility = 'public' OR owner_id = ${values.length})`);
+      clauses.push("(visibility = 'public' OR owner_id = $" + values.length + ")");
     } else {
       clauses.push(`visibility = 'public'`);
     }
   }
   if (options.category && ['movies', 'games', 'stories'].includes(options.category)) {
     values.push(options.category);
-    clauses.push(`category = ${values.length}`);
+    clauses.push("category = $" + values.length);
   }
   const term = (options.search ?? '').trim().slice(0, 100);
   if (term) {
     values.push(`%${term}%`);
-    clauses.push(`(title ILIKE ${values.length} OR description ILIKE ${values.length} OR meta ILIKE ${values.length})`);
+    clauses.push("(title ILIKE $" + values.length + " OR description ILIKE $" + values.length + " OR meta ILIKE $" + values.length + ")");
   }
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
   const pool = getPool();
