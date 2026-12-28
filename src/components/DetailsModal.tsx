@@ -8,9 +8,10 @@ import type { ContentItem } from '@/lib/types';
 interface DetailsModalProps {
   item: ContentItem | null;
   onClose: () => void;
+  onOpen: (item: ContentItem) => void;
 }
 
-export default function DetailsModal({ item, onClose }: DetailsModalProps) {
+export default function DetailsModal({ item, onClose, onOpen }: DetailsModalProps) {
   if (!item) return null;
   const Icon = item.category === 'movies' ? Film : item.category === 'games' ? Gamepad2 : BookOpen;
   const uploaded = isUploadedFile(item);
@@ -29,8 +30,7 @@ export default function DetailsModal({ item, onClose }: DetailsModalProps) {
         <a
           className="btn btn-primary btn-full"
           href={item.url}
-          target="_blank"
-          rel="noopener"
+          onClick={event => { event.preventDefault(); onOpen(item); }}
           download={item.storage === 'local' ? item.fileName || item.title : undefined}
         >
           <ActionIcon className="icon" /> {uploaded ? 'تحميل الملف' : 'فتح المحتوى'}
