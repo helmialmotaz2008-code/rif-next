@@ -13,6 +13,7 @@ import {
   Gamepad2,
   Link2,
   Menu,
+  Microscope,
   Plus,
   Search,
   ShieldCheck,
@@ -189,6 +190,7 @@ export default function LibraryApp() {
             <a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a>
             <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
             <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
+            <a href="#library" onClick={() => chooseCategory('research')}>الأبحاث العلمية</a>
           </nav>
           <div className="nav-actions">
             <a className="account-link" href={isUser ? "/account" : "/login"} aria-label={isUser ? "حسابي" : "دخول أو إنشاء حساب"}>
@@ -206,6 +208,7 @@ export default function LibraryApp() {
           <a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a>
           <a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a>
           <a href="#library" onClick={() => chooseCategory('stories')}>القصص</a>
+          <a href="#library" onClick={() => chooseCategory('research')}>الأبحاث العلمية</a>
           <a className="mobile-account-link" href={isUser ? "/account" : "/login"}><UserRound className="icon" /> {isUser ? 'حسابي' : 'دخول / إنشاء حساب'}</a>
           {isAdmin && <button className="btn btn-dark" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى</button>}
         </nav>
@@ -217,8 +220,8 @@ export default function LibraryApp() {
           <div className="container hero-grid">
             <div className="hero-copy reveal">
               <div className="eyebrow-pill"><Sparkles className="icon" /> مكتبتك الشخصية للترفيه</div>
-              <h1>أفلام، ألعاب،<br />وقصص <span>في رفّ واحد.</span></h1>
-              <p>اكتشف محتواك المفضّل، نظّمه بحسب نوعه، وشاركه مع غيرك — كل ذلك في مكان واحد منظم وسهل.</p>
+              <h1>أفلام، ألعاب،<br />وقصص وأبحاث <span>في رفّ واحد.</span></h1>
+              <p>اكتشف الأفلام والألعاب والقصص والأبحاث العلمية، ونظّمها في مكان واحد سهل الاستخدام.</p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#library">استكشف المكتبة <ArrowLeft className="icon" /></a>
                 {isAdmin && <button className="btn btn-ghost" type="button" onClick={openAdd}><span className="plus-circle"><Plus className="icon" /></span> أضف محتوى جديد</button>}
@@ -251,7 +254,7 @@ export default function LibraryApp() {
           </div>
           <div className="container hero-stats reveal">
             <div><strong>{totalItems}</strong><span>أعمال في المكتبة</span></div>
-            <div><strong>3</strong><span>أقسام مميزة</span></div>
+            <div><strong>4</strong><span>أقسام مميزة</span></div>
             <div><strong>100%</strong><span>تنظيم وسهولة</span></div>
             <p><Folder className="icon" /> كل ما تحتاجه لتبدأ مكتبةك</p>
           </div>
@@ -265,12 +268,13 @@ export default function LibraryApp() {
             </div>
 
             <div className="library-toolbar reveal">
-              <label className="search-box" htmlFor="search-input"><Search className="icon" /><input id="search-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث عن فيلم، لعبة أو قصة..." autoComplete="off" /></label>
+              <label className="search-box" htmlFor="search-input"><Search className="icon" /><input id="search-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث عن فيلم، لعبة، قصة أو بحث علمي..." autoComplete="off" /></label>
               <div className="filter-chips" role="group" aria-label="تصفية بحسب النوع">
                 <button className={filter === 'all' ? 'active' : ''} type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>الكل</button>
                 <button className={filter === 'movies' ? 'active' : ''} type="button" aria-pressed={filter === 'movies'} onClick={() => setFilter('movies')}><Film className="icon" /> أفلام</button>
                 <button className={filter === 'games' ? 'active' : ''} type="button" aria-pressed={filter === 'games'} onClick={() => setFilter('games')}><Gamepad2 className="icon" /> ألعاب</button>
                 <button className={filter === 'stories' ? 'active' : ''} type="button" aria-pressed={filter === 'stories'} onClick={() => setFilter('stories')}><BookOpen className="icon" /> قصص</button>
+                <button className={filter === 'research' ? 'active' : ''} type="button" aria-pressed={filter === 'research'} onClick={() => setFilter('research')}><Microscope className="icon" /> أبحاث علمية</button>
               </div>
             </div>
             <div className="results-bar reveal">
@@ -314,7 +318,7 @@ export default function LibraryApp() {
           <div className="container">
             <div className="section-heading centered reveal"><span className="section-kicker">مكتبتك سهلة</span><h2>أضف محتواك<br /><span>في ثلاث خطوات.</span></h2><p>سواء كان لديك رابط خارجي أو ملف على جهازك، رفّ يجهز لك طريقة واضحة للإضافة.</p></div>
             <div className="steps-grid">
-              <article className="step-card reveal"><span className="step-number">01</span><span className="step-icon purple"><Plus className="icon" /></span><h3>اختر نوع المحتوى</h3><p>حدّد إن كان فيلمًا أو لعبة أو قصة، وأضف عنوانًا ووصفًا واضحًا.</p></article>
+              <article className="step-card reveal"><span className="step-number">01</span><span className="step-icon purple"><Plus className="icon" /></span><h3>اختر نوع المحتوى</h3><p>حدّد إن كان فيلمًا أو لعبة أو قصة أو بحثًا علميًا، وأضف عنوانًا ووصفًا واضحًا.</p></article>
               <article className="step-card reveal reveal-delay"><span className="step-number">02</span><span className="step-icon peach"><Link2 className="icon" /></span><h3>أضف رابطًا أو ارفع ملفًا</h3><p>الصق رابطًا خارجيًا، أو ارفع الملف مباشرة من جهازك.</p></article>
               <article className="step-card reveal reveal-delay-2"><span className="step-number">03</span><span className="step-icon teal"><Download className="icon" /></span><h3>شاركه مع غيرك</h3><p>سيظهر المحتوى في المكتبة جاهزًا للبحث والفتح أو التحميل.</p></article>
             </div>
@@ -322,14 +326,14 @@ export default function LibraryApp() {
         </section>
 
         <section className="cta-section">
-          <div className="container"><div className="cta-card reveal"><div className="cta-decoration deco-one" /><div className="cta-decoration deco-two" /><div className="cta-copy"><span className="cta-kicker">مكتبتك تكبر بمحتواك</span><h2>عندك فيلم، لعبة،<br />أو قصة؟ <span>شاركه.</span></h2><p>أضف المحتوى الذي تملكه أو لديك إذن بنشره، وساعد غيرك يكتشفه.</p></div><div className="cta-action">{isAdmin && <button className="btn btn-lime" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى جديد</button>}<span><ShieldCheck className="icon" /> المحتوى المسؤول فقط</span></div></div></div>
+          <div className="container"><div className="cta-card reveal"><div className="cta-decoration deco-one" /><div className="cta-decoration deco-two" /><div className="cta-copy"><span className="cta-kicker">مكتبتك تكبر بمحتواك</span><h2>عندك فيلم، لعبة، قصة<br />أو بحث علمي؟ <span>شاركه.</span></h2><p>أضف المحتوى الذي تملكه أو لديك إذن بنشره، وساعد غيرك يكتشفه.</p></div><div className="cta-action">{isAdmin && <button className="btn btn-lime" type="button" onClick={openAdd}><Plus className="icon" /> أضف محتوى جديد</button>}<span><ShieldCheck className="icon" /> المحتوى المسؤول فقط</span></div></div></div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="container footer-grid">
-          <div className="footer-brand"><a className="logo" href="#top"><span className="logo-mark"><svg viewBox="0 0 40 40"><path d="M10 29V13m7 16V8m7 21V16m7 13V11M7 32h26" /></svg></span><span>رفّ</span></a><p>مكتبتك للأفلام والألعاب والقصص،<br />بتنظيم يريح العين.</p></div>
-          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a></div><div><strong>عن رفّ</strong><a href="/about">من نحن</a><a href="/contact">اتصل بنا</a><a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a><a href="/copyright">حقوق النشر والإبلاغ</a>{isAdmin && <button type="button" onClick={openAdd}>أضف محتوى</button>}</div></div>
+          <div className="footer-brand"><a className="logo" href="#top"><span className="logo-mark"><svg viewBox="0 0 40 40"><path d="M10 29V13m7 16V8m7 21V16m7 13V11M7 32h26" /></svg></span><span>رفّ</span></a><p>مكتبتك للأفلام والألعاب والقصص والأبحاث العلمية،<br />بتنظيم يريح العين.</p></div>
+          <div className="footer-links"><div><strong>المكتبة</strong><a href="#library" onClick={() => chooseCategory('movies')}>الأفلام</a><a href="#library" onClick={() => chooseCategory('games')}>الألعاب</a><a href="#library" onClick={() => chooseCategory('stories')}>القصص</a><a href="#library" onClick={() => chooseCategory('research')}>الأبحاث العلمية</a></div><div><strong>عن رفّ</strong><a href="/about">من نحن</a><a href="/contact">اتصل بنا</a><a href="/privacy">سياسة الخصوصية</a><a href="/terms">شروط الاستخدام</a><a href="/copyright">حقوق النشر والإبلاغ</a>{isAdmin && <button type="button" onClick={openAdd}>أضف محتوى</button>}</div></div>
           <div className="footer-note"><ShieldCheck className="icon" /><p>شارك فقط المحتوى الذي تملكه<br />أو لديك إذن بنشره.</p></div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} رفّ. جميع الحقوق محفوظة.</span><span>صُنع بعناية لمكتبتك.</span></div>
