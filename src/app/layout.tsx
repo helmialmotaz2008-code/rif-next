@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import './globals.css';
+import './rif-redesign.css';
 import ThemeProvider from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
