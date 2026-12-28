@@ -11,6 +11,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="ar" dir="rtl">
+      <head>
+        <meta name="google-adsense-account" content="ca-pub-2793509852378477" />
+      </head>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
