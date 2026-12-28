@@ -7,6 +7,7 @@ import {
   Check,
   Download,
   ExternalLink,
+  Eye,
   Film,
   Folder,
   Gamepad2,
@@ -40,6 +41,7 @@ export default function LibraryApp() {
   const [addOpen, setAddOpen] = useState(false);
   const [detailsItem, setDetailsItem] = useState<ContentItem | null>(null);
   const [toast, setToast] = useState('');
+  const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     fetch('/api/auth/session', { cache: 'no-store' }).then(response => response.json()).then(data => { setIsAdmin(Boolean(data.admin)); setIsUser(Boolean(data.user)); }).catch(() => { setIsAdmin(false); setIsUser(false); });
@@ -71,6 +73,19 @@ export default function LibraryApp() {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    fetch('/api/content/views', { cache: 'no-store' })
+      .then(response => response.ok ? response.json() : [])
+      .then(data => {
+        if (active && Array.isArray(data)) {
+          setViewCounts(Object.fromEntries(data.map((entry: { contentId: string; views: number }) => [entry.contentId, entry.views])));
+        }
+      })
+      .catch(() => { if (active) setViewCounts({}); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -82,6 +97,12 @@ export default function LibraryApp() {
     const timer = window.setTimeout(() => setToast(''), 3500);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  const latestItems = useMemo(() => [...items].sort((left, right) => new Date(right.createdAt ?? 0).getTime() - new Date(left.createdAt ?? 0).getTime()).slice(0, 6), [items]);
+  const popularItems = useMemo(() => [...items]
+    .filter(item => (viewCounts[item.id] ?? 0) > 0)
+    .sort((left, right) => (viewCounts[right.id] ?? 0) - (viewCounts[left.id] ?? 0))
+    .slice(0, 6), [items, viewCounts]);
 
   const filteredItems = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -102,6 +123,7 @@ export default function LibraryApp() {
       .then(response => response.json())
       .then(data => {
         if (data.user) {
+          fetch('/api/content/views', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentId: item.id }), keepalive: true }).catch(() => undefined);
           window.location.assign(item.url);
         } else {
           const next = encodeURIComponent(item.url);
@@ -231,6 +253,20 @@ export default function LibraryApp() {
               <span><Sparkles className="icon" /> {databaseReady ? 'قاعدة PostgreSQL متصلة' : 'جارٍ التحقق من القاعدة...'}</span>
             </div>
 
+            {!search.trim() && filter === 'all' && (
+              <div className="featured-sections">
+                <section className="featured-section" aria-labelledby="latest-heading">
+                  <div className="featured-heading"><div><span className="section-kicker">وصل حديثًا</span><h3 id="latest-heading">الأحدث</h3></div><span>آخر الإضافات إلى رفّ</span></div>
+                  <div className="featured-grid">{latestItems.map(item => <ContentCard key={`latest-${item.id}`} item={item} onDetails={setDetailsItem} onOpen={openContent} />)}</div>
+                </section>
+                <section className="featured-section" aria-labelledby="popular-heading">
+                  <div className="featured-heading"><div><span className="section-kicker">اختيارات الزوار</span><h3 id="popular-heading">الأكثر مشاهدة</h3></div><span>حسب المشاهدات المسجّلة</span></div>
+                  {popularItems.length > 0
+                    ? <div className="featured-grid">{popularItems.map(item => <ContentCard key={`popular-${item.id}`} item={item} views={viewCounts[item.id] ?? 0} onDetails={setDetailsItem} onOpen={openContent} />)}</div>
+                    : <div className="popular-empty">لسّه ما في مشاهدات كافية لعرض ترتيب الأكثر مشاهدة. ابدأ باستكشاف المكتبة!</div>}
+                </section>
+              </div>
+            )}
             <div className="content-grid" id="content-grid" hidden={!loading && filteredItems.length === 0}>
               {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onDetails={setDetailsItem} onOpen={openContent} />)}
             </div>
