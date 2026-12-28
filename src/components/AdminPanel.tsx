@@ -46,7 +46,8 @@ export default function AdminPanel() {
   async function loadItems() {
     const response = await fetch('/api/content', { cache: 'no-store' });
     if (!response.ok) throw new Error('تعذر تحميل المنشورات.');
-    setItems(await response.json() as ContentItem[]);
+    const data = await response.json() as { items?: ContentItem[] };
+    setItems(Array.isArray(data.items) ? data.items : []);
   }
   async function loadUsers(nextPage = page, query = search) {
     const params = new URLSearchParams({ page: String(nextPage), limit: '25', q: query });
