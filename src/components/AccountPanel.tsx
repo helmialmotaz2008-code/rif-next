@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Lock, Globe, Trash2, LogOut, Chrome, Facebook } from 'lucide-react';
+import { Plus, Lock, Globe, Trash2, LogOut } from 'lucide-react';
 import AddContentModal from './AddContentModal';
 import type { ContentItem } from '@/lib/types';
 
@@ -129,8 +129,8 @@ export default function AccountPanel() {
         <span style={{ height: 1, background: 'var(--border, #ddd)', flex: 1 }} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        <a className="btn btn-outline btn-full" href={`/api/auth/oauth/google${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}><Chrome className="icon" /> Google</a>
-        <a className="btn btn-outline btn-full" href={`/api/auth/oauth/facebook${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}><Facebook className="icon" /> Facebook</a>
+        <a className="btn btn-outline btn-full" href={`/api/auth/oauth/google${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}><span aria-hidden="true" style={{ fontWeight: 800, fontSize: 18, lineHeight: 1 }}>G</span> Google</a>
+        <a className="btn btn-outline btn-full" href={`/api/auth/oauth/facebook${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}><span aria-hidden="true" style={{ fontWeight: 800, fontSize: 20, lineHeight: 1, color: "#1877F2" }}>f</span> Facebook</a>
       </div>
       <p role="status">{message}</p>
       <button className="btn btn-ghost" type="button" onClick={() => { setRegisterMode(v => !v); setMessage(''); }}>
