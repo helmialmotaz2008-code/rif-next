@@ -110,6 +110,23 @@ export default function LibraryApp() {
     window.setTimeout(() => document.getElementById('library')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
   }
 
+  async function requireAccount(item: ContentItem, showDetails = false) {
+    try {
+      const response = await fetch('/api/auth/session', { cache: 'no-store' });
+      const data = await response.json();
+      if (data.user || data.admin) {
+        setIsUser(Boolean(data.user));
+        setIsAdmin(Boolean(data.admin));
+        if (showDetails) setDetailsItem(item);
+        else window.location.assign(item.url);
+        return;
+      }
+    } catch {
+      // Treat an unavailable session as signed out.
+    }
+    window.location.assign('/login?mode=register');
+  }
+
   function clearFilters() {
     setSearch('');
     setFilter('all');
@@ -218,7 +235,7 @@ export default function LibraryApp() {
             </div>
 
             <div className="content-grid" id="content-grid" hidden={!loading && filteredItems.length === 0}>
-              {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onDetails={setDetailsItem} />)}
+              {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onOpen={() => requireAccount(item)} onDetails={() => requireAccount(item, true)} />)}
             </div>
             {!loading && filteredItems.length === 0 && (
               <div className="empty-state" id="empty-state">
