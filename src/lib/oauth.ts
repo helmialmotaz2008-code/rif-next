@@ -30,14 +30,14 @@ function decodeJwtPart(part: string) {
   return JSON.parse(Buffer.from(part, 'base64url').toString('utf8')) as Record<string, unknown>;
 }
 
-async function googleProfile(code: string, origin: string, stateNonce: string): Promise<OAuthProfile> {
+async function googleProfile(code: string, origin: string, stateNonce: string, codeVerifier: string): Promise<OAuthProfile> {
   const { clientId, clientSecret } = getOAuthConfig('google');
   const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       code, client_id: clientId, client_secret: clientSecret,
-      redirect_uri: oauthCallbackUrl('google', origin), grant_type: 'authorization_code',
+      redirect_uri: oauthCallbackUrl('google', origin), grant_type: 'authorization_code', code_verifier: codeVerifier,
     }),
     cache: 'no-store',
   });
@@ -109,10 +109,10 @@ async function facebookProfile(code: string, origin: string): Promise<OAuthProfi
 }
 
 export async function exchangeOAuthCode(
-  provider: OAuthProvider, code: string, origin: string, nonce: string,
+  provider: OAuthProvider, code: string, origin: string, nonce: string, codeVerifier: string,
 ): Promise<OAuthProfile> {
   // Keep the nonce bound to the Google ID token; Facebook uses the state cookie.
-  if (provider === 'google') return googleProfile(code, origin, nonce);
+  if (provider === 'google') return googleProfile(code, origin, nonce, codeVerifier);
   return facebookProfile(code, origin);
 }
 
