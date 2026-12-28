@@ -30,6 +30,8 @@ type Filter = 'all' | Category;
 
 export default function LibraryApp() {
   const [items, setItems] = useState<ContentItem[]>(SEED_CONTENT);
+  const [totalItems, setTotalItems] = useState(SEED_CONTENT.length);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [databaseReady, setDatabaseReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isUser, setIsUser] = useState(false);
@@ -49,26 +51,34 @@ export default function LibraryApp() {
 
   useEffect(() => {
     let active = true;
-    async function load() {
+    setLoading(true);
+    const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch('/api/content', { cache: 'no-store' });
+        const params = new URLSearchParams({ limit: '48', offset: '0' });
+        if (filter !== 'all') params.set('category', filter);
+        if (search.trim()) params.set('q', search.trim());
+        const response = await fetch('/api/content?' + params.toString(), { cache: 'no-store' });
         if (response.ok) {
-          const data = await response.json();
-          if (active && Array.isArray(data)) setItems(data);
+          const data = await response.json() as { items?: ContentItem[]; total?: number };
+          if (active && Array.isArray(data.items)) {
+            setItems(data.items);
+            setTotalItems(Number(data.total ?? data.items.length));
+          }
         }
       } catch {
         // The seed catalog remains available in preview mode.
-      }
-      try {
-        const response = await fetch('/api/health', { cache: 'no-store' });
-        if (active) setDatabaseReady(response.ok);
-      } catch {
-        if (active) setDatabaseReady(false);
       } finally {
         if (active) setLoading(false);
       }
-    }
-    load();
+    }, search.trim() ? 250 : 0);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [filter, search]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/health', { cache: 'no-store' })
+      .then(response => { if (active) setDatabaseReady(response.ok); })
+      .catch(() => { if (active) setDatabaseReady(false); });
     return () => { active = false; };
   }, []);
 
@@ -104,14 +114,28 @@ export default function LibraryApp() {
     .sort((left, right) => (viewCounts[right.id] ?? 0) - (viewCounts[left.id] ?? 0))
     .slice(0, 6), [items, viewCounts]);
 
-  const filteredItems = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return items.filter(item => {
-      const matchesCategory = filter === 'all' || item.category === filter;
-      const searchable = `${item.title} ${item.description} ${item.meta}`.toLowerCase();
-      return matchesCategory && (!term || searchable.includes(term));
-    });
-  }, [items, filter, search]);
+  const filteredItems = items;
+
+  async function loadMore() {
+    if (loadingMore || items.length >= totalItems) return;
+    setLoadingMore(true);
+    try {
+      const params = new URLSearchParams({ limit: '48', offset: String(items.length) });
+      if (filter !== 'all') params.set('category', filter);
+      if (search.trim()) params.set('q', search.trim());
+      const response = await fetch('/api/content?' + params.toString(), { cache: 'no-store' });
+      if (!response.ok) throw new Error('تعذر تحميل المزيد.');
+      const data = await response.json() as { items?: ContentItem[]; total?: number };
+      if (Array.isArray(data.items)) {
+        setItems(current => [...current, ...data.items!]);
+        setTotalItems(Number(data.total ?? totalItems));
+      }
+    } catch {
+      setToast('تعذر تحميل المزيد. حاول مرة أخرى.');
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   function chooseCategory(category: Filter) {
     setFilter(category);
@@ -140,6 +164,7 @@ export default function LibraryApp() {
 
   function handleAdded(item: ContentItem) {
     setItems(current => [item, ...current]);
+    setTotalItems(current => current + 1);
     setFilter('all');
     setSearch('');
     setToast('تمت إضافة المحتوى إلى المكتبة بنجاح');
@@ -225,7 +250,7 @@ export default function LibraryApp() {
             </div>
           </div>
           <div className="container hero-stats reveal">
-            <div><strong>{items.length}</strong><span>أعمال في المكتبة</span></div>
+            <div><strong>{totalItems}</strong><span>أعمال في المكتبة</span></div>
             <div><strong>3</strong><span>أقسام مميزة</span></div>
             <div><strong>100%</strong><span>تنظيم وسهولة</span></div>
             <p><Folder className="icon" /> كل ما تحتاجه لتبدأ مكتبةك</p>
@@ -249,7 +274,7 @@ export default function LibraryApp() {
               </div>
             </div>
             <div className="results-bar reveal">
-              <p id="results-count" aria-live="polite">{loading ? 'جارٍ تحميل المكتبة...' : `عدد النتائج: ${filteredItems.length}`}</p>
+              <p id="results-count" aria-live="polite">{loading ? 'جارٍ تحميل المكتبة...' : `عدد النتائج: ${totalItems}`}</p>
               <span><Sparkles className="icon" /> {databaseReady ? 'قاعدة PostgreSQL متصلة' : 'جارٍ التحقق من القاعدة...'}</span>
             </div>
 
@@ -270,6 +295,13 @@ export default function LibraryApp() {
             <div className="content-grid" id="content-grid" hidden={!loading && filteredItems.length === 0}>
               {loading ? <div className="loading-state"><span /><span /><span /><span /><span /><span /></div> : filteredItems.map(item => <ContentCard key={item.id} item={item} onDetails={setDetailsItem} onOpen={openContent} />)}
             </div>
+            {!loading && filteredItems.length > 0 && items.length < totalItems && (
+              <div className="load-more-wrap">
+                <button className="btn btn-outline" type="button" onClick={loadMore} disabled={loadingMore}>
+                  {loadingMore ? 'جارٍ تحميل المزيد...' : `تحميل المزيد (${items.length} من ${totalItems})`}
+                </button>
+              </div>
+            )}
             {!loading && filteredItems.length === 0 && (
               <div className="empty-state" id="empty-state">
                 <span><Search className="icon" /></span><h3>لا توجد نتائج مطابقة</h3><p>جرّب كلمة أخرى أو اختر «الكل» لعرض كل محتويات المكتبة.</p><button className="btn btn-outline" type="button" onClick={clearFilters}>مسح البحث والتصفية</button>
