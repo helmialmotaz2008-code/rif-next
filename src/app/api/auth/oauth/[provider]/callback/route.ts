@@ -34,13 +34,13 @@ export async function GET(request: Request, context: { params: Promise<{ provide
 
   try {
     const stateData = JSON.parse(Buffer.from(stored, 'base64url').toString('utf8')) as {
-      state?: string; nonce?: string; next?: string;
+      state?: string; nonce?: string; codeVerifier?: string; next?: string;
     };
-    if (!stateData.state || stateData.state !== returnedState || !stateData.nonce) {
+    if (!stateData.state || stateData.state !== returnedState || !stateData.nonce || !stateData.codeVerifier) {
       return loginRedirect(request, 'state');
     }
 
-    const profile = await exchangeOAuthCode(provider, code, url.origin, stateData.nonce);
+    const profile = await exchangeOAuthCode(provider, code, url.origin, stateData.nonce, stateData.codeVerifier);
     await ensureReady();
     await ensureOAuthSchema();
     const user = await getOrCreateOAuthUser(provider, profile.id, profile.email, profile.name);
