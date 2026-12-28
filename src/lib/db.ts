@@ -180,7 +180,7 @@ export async function listVisibleContentPage(
   const offset = Math.max(0, Math.floor(options.offset ?? 0));
   const pageValues = [...values, limit, offset];
   const { rows } = await pool.query(
-    `SELECT * FROM content_items ${where} ORDER BY created_at DESC, id ASC LIMIT ${pageValues.length - 1} OFFSET ${pageValues.length}`,
+    `SELECT * FROM content_items ${where} ORDER BY created_at DESC, id ASC LIMIT $${pageValues.length - 1} OFFSET $${pageValues.length}`,
     pageValues,
   );
   return { items: (rows as Row[]).map(mapRow), total: Number(countResult.rows[0]?.total ?? 0) };
