@@ -19,9 +19,10 @@ export async function GET(request: Request, context: { params: Promise<{ provide
     const { clientId } = getOAuthConfig(provider);
     const state = randomOAuthValue();
     const nonce = randomOAuthValue();
+    const codeVerifier = randomOAuthValue();
     const next = safeOAuthNext(new URL(request.url).searchParams.get('next'));
     const jar = await cookies();
-    jar.set(`rif_oauth_${provider}`, Buffer.from(JSON.stringify({ state, nonce, next })).toString('base64url'), cookieOptions);
+    jar.set(`rif_oauth_${provider}`, Buffer.from(JSON.stringify({ state, nonce, codeVerifier, next })).toString('base64url'), cookieOptions);
 
     const authorizeUrl = provider === 'google'
       ? new URL('https://accounts.google.com/o/oauth2/v2/auth')
@@ -31,7 +32,11 @@ export async function GET(request: Request, context: { params: Promise<{ provide
     authorizeUrl.searchParams.set('response_type', 'code');
     authorizeUrl.searchParams.set('state', state);
     authorizeUrl.searchParams.set('scope', provider === 'google' ? 'openid email profile' : 'email,public_profile');
-    if (provider === 'google') authorizeUrl.searchParams.set('nonce', nonce);
+    if (provider === 'google') {
+      authorizeUrl.searchParams.set('nonce', nonce);
+      authorizeUrl.searchParams.set('code_challenge', pkceChallenge(codeVerifier));
+      authorizeUrl.searchParams.set('code_challenge_method', 'S256');
+    }
     return NextResponse.redirect(authorizeUrl);
   } catch {
     return NextResponse.redirect(new URL('/login?oauth_error=not_configured', request.url));
