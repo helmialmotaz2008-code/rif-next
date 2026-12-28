@@ -125,7 +125,11 @@ export default function AdminPanel() {
       setItems(current => current.filter(entry => entry.id !== item.id));
       if (editingId === item.id) { setEditingId(null); setForm(emptyForm); }
       setMessage('تم حذف المنشور.');
-      await loadUsers();
+      try {
+        await loadUsers();
+      } catch {
+        setMessage('تم حذف المنشور، لكن تعذر تحديث قائمة المستخدمين.');
+      }
     } catch (error) { setMessage(error instanceof Error ? error.message : 'حدث خطأ.'); }
     finally { setBusy(false); }
   }
