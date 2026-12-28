@@ -19,6 +19,10 @@ export default function AccountPanel() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    setRegisterMode(new URLSearchParams(window.location.search).get('mode') === 'register');
+  }, []);
+
+  useEffect(() => {
     let active = true;
     fetch('/api/auth/session', { cache: 'no-store' }).then(r => r.json()).then(async data => {
       if (!active) return;
