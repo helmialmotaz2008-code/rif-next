@@ -75,7 +75,7 @@ export default function AddContentModal({ open, onClose, onAdded }: AddContentMo
       <form id="add-form" onSubmit={handleSubmit}>
         <div className="form-row">
           <label>عنوان المحتوى<input type="text" value={title} onChange={event => setTitle(event.target.value)} placeholder="مثال: فيلمي القصير" maxLength={120} required /></label>
-          <label>النوع<select value={category} onChange={event => setCategory(event.target.value as Category)}><option value="movies">فيلم</option><option value="games">لعبة</option><option value="stories">قصة</option></select></label>
+          <label>النوع<select value={category} onChange={event => setCategory(event.target.value as Category)}><option value="movies">فيلم</option><option value="games">لعبة</option><option value="stories">قصة</option><option value="research">بحث علمي</option></select></label>
         </div>
         <label>وصف مختصر<textarea value={description} onChange={event => setDescription(event.target.value)} rows={3} placeholder="اكتب وصفًا قصيرًا..." maxLength={500} required /></label>
         <label>خصوصية المحتوى

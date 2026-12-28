@@ -3,7 +3,7 @@ import seedContent from './seed.json';
 import type { ContentItem } from './types';
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  movies: 'فيلم', games: 'لعبة', stories: 'قصة',
+  movies: 'فيلم', games: 'لعبة', stories: 'قصة', research: 'بحث علمي',
 };
 
 let _pool: Pool | null = null;
@@ -68,6 +68,8 @@ export async function initDb(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
+    await client.query("ALTER TABLE content_items DROP CONSTRAINT IF EXISTS content_items_category_check");
+    await client.query("ALTER TABLE content_items ADD CONSTRAINT content_items_category_check CHECK (category IN ('movies', 'games', 'stories', 'research'))");
     await client.query('ALTER TABLE content_items ADD COLUMN IF NOT EXISTS file_data BYTEA');
     await client.query('ALTER TABLE content_items ADD COLUMN IF NOT EXISTS file_size INTEGER');
     await client.query('ALTER TABLE content_items ADD COLUMN IF NOT EXISTS owner_id TEXT REFERENCES app_users(id) ON DELETE SET NULL');
@@ -164,7 +166,7 @@ export async function listVisibleContentPage(
       clauses.push(`visibility = 'public'`);
     }
   }
-  if (options.category && ['movies', 'games', 'stories'].includes(options.category)) {
+  if (options.category && ['movies', 'games', 'stories', 'research'].includes(options.category)) {
     values.push(options.category);
     clauses.push("category = $" + values.length);
   }

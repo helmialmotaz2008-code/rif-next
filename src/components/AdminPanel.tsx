@@ -239,7 +239,7 @@ export default function AdminPanel() {
         <form onSubmit={submitContent} className="admin-form" style={{ margin: '18px 0' }}>
           <h3>{editingId ? 'تعديل منشور' : 'إضافة منشور جديد'}</h3>
           <label>العنوان<input value={form.title} maxLength={120} onChange={e => setForm({ ...form, title: e.target.value })} required /></label>
-          <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value as Category })}><option value="movies">أفلام</option><option value="games">ألعاب</option><option value="stories">قصص</option></select></label>
+          <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value as Category })}><option value="movies">أفلام</option><option value="games">ألعاب</option><option value="stories">قصص</option><option value="research">أبحاث علمية</option></select></label>
           <label>الوصف<textarea value={form.description} maxLength={500} rows={3} onChange={e => setForm({ ...form, description: e.target.value })} required /></label>
           <label>خصوصية المنشور<select value={form.visibility} onChange={e => setForm({ ...form, visibility: e.target.value as 'public' | 'private' })}><option value="public">عام — يظهر للجميع</option><option value="private">خاص — للمالك والأدمن فقط</option></select></label>
           <label>الرابط الخارجي<input type="url" dir="ltr" value={form.url} placeholder="https://..." onChange={e => setForm({ ...form, url: e.target.value })} required={!editingId || items.find(item => item.id === editingId)?.storage === 'external'} /></label>

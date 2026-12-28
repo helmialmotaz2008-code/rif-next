@@ -1,4 +1,4 @@
-export type Category = 'movies' | 'games' | 'stories';
+export type Category = 'movies' | 'games' | 'stories' | 'research';
 
 export interface ContentItem {
   id: string;
