@@ -19,6 +19,8 @@ export default function AccountPanel() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('mode') === 'register') setRegisterMode(true);
     let active = true;
     fetch('/api/auth/session', { cache: 'no-store' }).then(r => r.json()).then(async data => {
       if (!active) return;
@@ -44,6 +46,16 @@ export default function AccountPanel() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'تعذر إتمام العملية.');
       setUser(data.user); setPassword('');
+      const next = new URLSearchParams(window.location.search).get('next');
+      if (next) {
+        try {
+          const destination = new URL(next, window.location.origin);
+          if (destination.protocol === 'http:' || destination.protocol === 'https:') {
+            window.location.assign(destination.toString());
+            return;
+          }
+        } catch { /* Ignore an invalid return destination. */ }
+      }
       const contentResponse = await fetch('/api/content', { cache: 'no-store' });
       if (contentResponse.ok) {
         const all = await contentResponse.json() as ContentItem[];
