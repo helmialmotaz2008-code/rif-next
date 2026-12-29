@@ -6,12 +6,14 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   movies: 'أفلام',
   games: 'ألعاب',
   stories: 'قصص',
+  research: 'أبحاث علمية',
 };
 
 export const CATEGORY_SINGULAR: Record<Category, string> = {
   movies: 'فيلم',
   games: 'لعبة',
   stories: 'قصة',
+  research: 'بحث علمي',
 };
 
 const COVERS = ['bunny', 'sintel', 'strategy', 'fantasy', 'alice', 'frankenstein'];
