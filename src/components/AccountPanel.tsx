@@ -17,24 +17,10 @@ export default function AccountPanel() {
   const [addOpen, setAddOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
-  const [nextPath, setNextPath] = useState('');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('mode') === 'register') setRegisterMode(true);
-    setNextPath(params.get('next') || '');
-    const oauthErrors: Record<string, string> = {
-      not_configured: 'تسجيل الدخول الاجتماعي لم يُربط بعد. جرّب لاحقًا.',
-      cancelled: 'تم إلغاء تسجيل الدخول من مزود الخدمة.',
-      state: 'انتهت صلاحية محاولة الدخول أو تعذر التحقق منها. حاول مجددًا.',
-      email_exists: 'هذا البريد لديه حساب في رفّ. سجّل الدخول بالبريد وكلمة المرور أولًا؛ لن نربط الحسابات تلقائيًا لأسباب أمنية.',
-      email_required: 'لم يشارك Facebook بريدك الإلكتروني. اسمح بمشاركة البريد ثم حاول مجددًا.',
-      blocked: 'هذا الحساب محظور. تواصل مع إدارة رفّ.',
-      provider: 'مزود تسجيل الدخول غير معروف.',
-      failed: 'تعذر إكمال تسجيل الدخول. تحقق من إعدادات التطبيق وحاول مجددًا.',
-    };
-    const oauthError = params.get('oauth_error');
-    if (oauthError) setMessage(oauthErrors[oauthError] || oauthErrors.failed);
     let active = true;
     fetch('/api/auth/session', { cache: 'no-store' }).then(r => r.json()).then(async data => {
       if (!active) return;
@@ -123,15 +109,6 @@ export default function AccountPanel() {
         <label>كلمة المرور<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={registerMode ? 8 : 1} maxLength={128} autoComplete={registerMode ? 'new-password' : 'current-password'} required /></label>
         <button className="btn btn-primary btn-full" disabled={busy}>{busy ? 'جارٍ المعالجة...' : registerMode ? 'إنشاء الحساب' : 'دخول'}</button>
       </form>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '22px 0 14px', color: 'var(--muted, #777)' }}>
-        <span style={{ height: 1, background: 'var(--border, #ddd)', flex: 1 }} />
-        <span>أو تابع باستخدام</span>
-        <span style={{ height: 1, background: 'var(--border, #ddd)', flex: 1 }} />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        <a className="btn btn-outline btn-full" href={`/api/auth/oauth/google${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}><span aria-hidden="true" style={{ fontWeight: 800, fontSize: 18, lineHeight: 1 }}>G</span> Google</a>
-        <a className="btn btn-outline btn-full" href={`/api/auth/oauth/facebook${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ''}`}><span aria-hidden="true" style={{ fontWeight: 800, fontSize: 20, lineHeight: 1, color: "#1877F2" }}>f</span> Facebook</a>
-      </div>
       <p role="status">{message}</p>
       <button className="btn btn-ghost" type="button" onClick={() => { setRegisterMode(v => !v); setMessage(''); }}>
         {registerMode ? 'لديك حساب؟ سجّل الدخول' : 'ليس لديك حساب؟ أنشئ حسابًا'}
