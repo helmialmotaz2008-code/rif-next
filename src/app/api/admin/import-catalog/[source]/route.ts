@@ -8,7 +8,7 @@ type ImportRow = { id: string; title: string; description: string; url: string; 
 function clean(value: unknown, max = 500): string {
   return String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'").replace(/\\s+/g, ' ').trim().slice(0, max);
+    .replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, max);
 }
 async function insertRows(source: string, category: string, rows: ImportRow[]) {
   if (!rows.length) return 0;
