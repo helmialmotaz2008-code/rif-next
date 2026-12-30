@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Category, ContentItem } from '@/lib/types';
+import { Archive, BookOpen, Film, Gamepad2, Globe, Microscope } from 'lucide-react';
 
 type AdminUser = {
   id: string; name: string; email: string; status: 'active' | 'blocked';
@@ -158,10 +159,23 @@ export default function AdminPanel() {
       const response = await fetch('/api/admin/import-research', { method: 'POST', cache: 'no-store' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'تعذر استيراد الأبحاث.');
-      setMessage(`تمت إضافة ${data.imported} بحث في هذه الدفعة. إجمالي أبحاث Crossref: ${data.importedTotal} من 1000.`);
+      setMessage(`Crossref: أُضيف ${data.imported} بحث في هذه الدفعة. الإجمالي ${data.importedTotal} من 1000.`);
       await loadItems();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'حدث خطأ أثناء الاستيراد.');
+    } finally { setBusy(false); }
+  }
+
+  async function importCatalog(source: string, label: string) {
+    setBusy(true); setMessage('');
+    try {
+      const response = await fetch('/api/admin/import-catalog/' + source, { method: 'POST', cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `تعذر الاستيراد من ${label}.`);
+      setMessage(`${label}: أُضيف ${data.imported ?? 0} عنصرًا. الإجمالي من هذا المصدر: ${data.importedTotal ?? '—'}.`);
+      await loadItems();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : `حدث خطأ أثناء الاستيراد من ${label}.`);
     } finally { setBusy(false); }
   }
 
@@ -249,12 +263,31 @@ export default function AdminPanel() {
 
       {(tab === 'overview' || tab === 'content') && <section>
         <h2>إدارة كل المنشورات ({items.length} معروضة)</h2>
-        <div style={{ margin: '12px 0' }}>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={importResearchBatch}>
-            {busy ? 'جارٍ استيراد الدفعة...' : 'استيراد 100 بحث علمي من Crossref'}
-          </button>
-          <p><small>تُضاف الأبحاث على دفعات، بروابط DOI، مع منع تكرار المعرّفات. اضغط الزر مرة أخرى لاستيراد الدفعة التالية حتى الوصول إلى 1000.</small></p>
-        </div>
+        <section aria-label="استيراد المحتوى من المصادر الخارجية" style={{ margin: '14px 0 22px', border: '1px solid var(--line)', borderRadius: 16, padding: 16, background: 'var(--surface)' }}>
+          <h3 style={{ marginTop: 0 }}>مركز استيراد المحتوى</h3>
+          <p><small>استورد بيانات وروابط المحتوى على دفعات. لا يتم نسخ ملفات محمية؛ وتُفحص التراخيص قبل إدراج المواد.</small></p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 10 }}>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={importResearchBatch} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 58 }}>
+              <Microscope size={20} /> {busy ? 'جارٍ الاستيراد...' : 'الأبحاث · Crossref'}
+            </button>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => importCatalog('openalex', 'OpenAlex')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 58 }}>
+              <Globe size={20} /> الأبحاث المفتوحة · OpenAlex
+            </button>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => importCatalog('gutenberg', 'Project Gutenberg')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 58 }}>
+              <BookOpen size={20} /> الكتب والقصص · Gutenberg
+            </button>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => importCatalog('internet-archive', 'Internet Archive')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 58 }}>
+              <Archive size={20} /> الكتب · Internet Archive
+            </button>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => importCatalog('tmdb', 'TMDB')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 58 }}>
+              <Film size={20} /> الأفلام · TMDB
+            </button>
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={() => importCatalog('rawg', 'RAWG')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 58 }}>
+              <Gamepad2 size={20} /> الألعاب · RAWG
+            </button>
+          </div>
+          <p style={{ marginBottom: 0 }}><small>OpenAlex وTMDB وRAWG يحتاجون مفاتيح API محفوظة في إعدادات الخادم. قد يتطلب TMDB وRAWG موافقة تجارية قبل الاستخدام عند تحقيق دخل من الموقع.</small></p>
+        </section>
         <form onSubmit={submitContent} className="admin-form" style={{ margin: '18px 0' }}>
           <h3>{editingId ? 'تعديل منشور' : 'إضافة منشور جديد'}</h3>
           <label>العنوان<input value={form.title} maxLength={120} onChange={e => setForm({ ...form, title: e.target.value })} required /></label>
