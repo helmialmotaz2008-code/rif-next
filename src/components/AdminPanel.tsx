@@ -152,6 +152,19 @@ export default function AdminPanel() {
     } catch (error) { setMessage(error instanceof Error ? error.message : 'حدث خطأ.'); }
     finally { setBusy(false); }
   }
+  async function importResearchBatch() {
+    setBusy(true); setMessage('');
+    try {
+      const response = await fetch('/api/admin/import-research', { method: 'POST', cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'تعذر استيراد الأبحاث.');
+      setMessage(`تمت إضافة ${data.imported} بحث في هذه الدفعة. إجمالي أبحاث Crossref: ${data.importedTotal} من 1000.`);
+      await loadItems();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'حدث خطأ أثناء الاستيراد.');
+    } finally { setBusy(false); }
+  }
+
   async function logout() {
     await fetch('/api/admin/logout', { method: 'POST' });
     setAuthenticated(false); setItems([]); setUsers([]); setActivity([]); setStats(null);
@@ -236,6 +249,12 @@ export default function AdminPanel() {
 
       {(tab === 'overview' || tab === 'content') && <section>
         <h2>إدارة كل المنشورات ({items.length} معروضة)</h2>
+        <div style={{ margin: '12px 0' }}>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={importResearchBatch}>
+            {busy ? 'جارٍ استيراد الدفعة...' : 'استيراد 100 بحث علمي من Crossref'}
+          </button>
+          <p><small>تُضاف الأبحاث على دفعات، بروابط DOI، مع منع تكرار المعرّفات. اضغط الزر مرة أخرى لاستيراد الدفعة التالية حتى الوصول إلى 1000.</small></p>
+        </div>
         <form onSubmit={submitContent} className="admin-form" style={{ margin: '18px 0' }}>
           <h3>{editingId ? 'تعديل منشور' : 'إضافة منشور جديد'}</h3>
           <label>العنوان<input value={form.title} maxLength={120} onChange={e => setForm({ ...form, title: e.target.value })} required /></label>
