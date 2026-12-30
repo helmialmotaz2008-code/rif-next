@@ -94,9 +94,8 @@ export async function POST(_request: Request, context: { params: Promise<{ sourc
         const url = work.best_oa_location?.landing_page_url || work.best_oa_location?.pdf_url || work.doi || work.id;
         return { id: 'openalex:' + work.id.split('/').pop(), title: clean(work.display_name,120), description: clean('بحث متاح بنظام الوصول المفتوح. ' + journal + (authors ? ' · ' + authors : '')), url, meta: ('OpenAlex · ' + (work.publication_year || '') + ' · ' + journal).slice(0,255) };
       }).filter(item => item.title && item.url);
-      const nextCursor = data.meta?.next_cursor;
-      if (nextCursor) await pool.query('INSERT INTO rif_import_state(source,cursor) VALUES($1,$2) ON CONFLICT(source) DO UPDATE SET cursor=EXCLUDED.cursor,updated_at=NOW()', [sourceLabel, nextCursor]);
-      else done = true;
+      openAlexNextCursor = data.meta?.next_cursor;
+      if (!openAlexNextCursor) done = true;
       category = 'research';
     } else if (source === 'tmdb') {
       sourceLabel = 'TMDB';
@@ -125,6 +124,9 @@ export async function POST(_request: Request, context: { params: Promise<{ sourc
     }
 
     const imported = await insertRows(sourceLabel, category, rows);
+    if (source === 'openalex' && openAlexNextCursor) {
+      await pool.query('INSERT INTO rif_import_state(source,cursor) VALUES($1,$2) ON CONFLICT(source) DO UPDATE SET cursor=EXCLUDED.cursor,updated_at=NOW()', [sourceLabel, openAlexNextCursor]);
+    }
     const importedTotal = await sourceCount(sourceLabel);
     return Response.json({ source: sourceLabel, imported, importedTotal, done, batchSize: rows.length });
   } catch (error) {
