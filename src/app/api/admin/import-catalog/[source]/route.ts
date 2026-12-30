@@ -39,7 +39,8 @@ export async function POST(_request: Request, context: { params: Promise<{ sourc
     let rows: ImportRow[] = [];
     let category = 'stories';
     let done = false;
-    let sourceLabel = source;\n    let openAlexNextCursor: string | null | undefined;
+    let sourceLabel = source;
+    let openAlexNextCursor: string | null | undefined;
 
     if (source === 'gutenberg') {
       sourceLabel = 'Project Gutenberg';
