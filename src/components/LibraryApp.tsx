@@ -144,18 +144,16 @@ export default function LibraryApp() {
   }
 
   function openContent(item: ContentItem) {
-    fetch('/api/auth/session', { cache: 'no-store' })
-      .then(response => response.json())
-      .then(data => {
-        if (data.user) {
-          fetch('/api/content/views', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contentId: item.id }), keepalive: true }).catch(() => undefined);
-          window.location.assign(item.url);
-        } else {
-          const next = encodeURIComponent(item.url);
-          window.location.assign(`/login?mode=register&next=${next}`);
-        }
-      })
-      .catch(() => window.location.assign('/login?mode=register'));
+    // Public content is available to every visitor; an account is optional.
+    if (isUser || isAdmin) {
+      fetch('/api/content/views', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contentId: item.id }),
+        keepalive: true,
+      }).catch(() => undefined);
+    }
+    window.location.assign(item.url);
   }
 
   function openAdd() {
